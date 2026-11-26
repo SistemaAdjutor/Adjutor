@@ -1655,7 +1655,10 @@ begin
     else
     begin
       ACBrNFe1.DANFE := ACBrNFeDANFEFR1;
-      ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3'; // era DANFE.fr3 issue 2297
+      if dbInicio.GetParametroSistema('PMT_ATIVA_NOVA_DANFE') = 'S' then
+        ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3' // era DANFE.fr3 issue 2297
+      else
+        ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFE.fr3';
     end;
 
     ACBrNFe1.NotasFiscais.Clear;
@@ -1744,8 +1747,20 @@ begin
     nf.GerarNFE(True);
     nf.ACBrNFe1.DANFE := ACBrNFeDANFEFR1;
     nf.ACBrNFe1.DANFE.PathPDF := DBInicio.Versao.PATH + 'NFe4' + '\' + FormatDateTime('yyyymm', Date) + '\Gerados\' + CdsNotas.FieldByName('NF_NOTANUMBER').AsString;
-    nf.ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3';  // era PredanfeNovi.fr3 issue 2297
-    ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3';  // BASEADO NO DANFeRetrato_2019.fr3
+
+    if dbInicio.GetParametroSistema('PMT_ATIVA_NOVA_DANFE') = 'S' then
+    begin
+      nf.ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3';  // era PredanfeNovi.fr3 issue 2297
+      ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFeRetrato_RTC.fr3'  // BASEADO NO DANFeRetrato_2019.fr3
+    end
+    else
+    begin
+      nf.ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFE.fr3';  // era PredanfeNovi.fr3 issue 2297
+      ACBrNFeDANFEFR1.FastFile := DBInicio.Versao.PATH + 'NFe4' + '\relatorio\DANFE.fr3'  // BASEADO NO DANFeRetrato_2019.fr3
+
+    end;
+
+
 
     nf.ACBrNFE1.NotasFiscais.Imprimir;
 

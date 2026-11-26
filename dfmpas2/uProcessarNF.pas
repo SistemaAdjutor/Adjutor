@@ -985,8 +985,16 @@ begin
   if tipo = moNFe then
   begin
     ACBrNFe1.DANFE := ACBrNFeDANFEFR1;
-    ACBrNFeDANFEFR1.FastFile :=  DBInicio.Versao.PATH+'NFe4'+'\relatorio\DANFeRetrato_RTC.fr3'; // issue 2297 era DANFE.fr3
-    ACBrNFeDANFEFR1.LeiauteDANFE := ldReformaTributaria;
+    if dbInicio.GetParametroSistema('PMT_ATIVA_NOVA_DANFE') = 'S' then
+      begin
+        ACBrNFeDANFEFR1.FastFile :=  DBInicio.Versao.PATH + 'NFe4\relatorio\DANFeRetrato_RTC.fr3'; // issue 2297 era DANFE.fr3
+        ACBrNFeDANFEFR1.LeiauteDANFE := ldReformaTributaria;
+      end
+    else
+    begin
+      ACBrNFeDANFEFR1.FastFile :=  DBInicio.Versao.PATH + 'NFe4\relatorio\DANFE.fr3';
+      ACBrNFeDANFEFR1.LeiauteDANFE := ldPadrao;
+    end;
 
     if DBInicio.Empresa.wPMT_FATURA_MULTIEMPRESA then
     begin

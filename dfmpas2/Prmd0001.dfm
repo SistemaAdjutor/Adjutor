@@ -5516,7 +5516,6 @@ inherited FormParametros: TFormParametros
             object tsSaida: TTabSheet
               Caption = 'Sa'#237'da'
               ImageIndex = 1
-              ExplicitTop = 31
               object Label13: TLabel
                 Left = 10
                 Top = 14
@@ -5959,6 +5958,18 @@ inherited FormParametros: TFormParametros
                   DataSource = DataCadastros1.DsParametros
                   TabOrder = 1
                 end
+              end
+              object DBCheckBox107: TDBCheckBox
+                Left = 516
+                Top = 161
+                Width = 173
+                Height = 17
+                Caption = 'Ativa nova Danfe (01/12/2026 )'
+                DataField = 'PMT_ATIVA_NOVA_DANFE'
+                DataSource = DataCadastros1.DsParametros
+                TabOrder = 21
+                ValueChecked = 'S'
+                ValueUnchecked = 'N'
               end
             end
             object TabSheet4: TTabSheet

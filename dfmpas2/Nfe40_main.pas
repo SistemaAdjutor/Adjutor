@@ -1003,8 +1003,10 @@ begin
   ACBrNFeDANFEFR1.CasasDecimais.qCom :=  fQtde;
   ACBrNFeDANFEFR1.CasasDecimais.vUnCom := fQtde;
   ACBrNFe1.DANFE := ACBrNFeDANFEFR1;
-  ACBrNFeDANFEFR1.FastFile :=  DBInicio.Versao.PATH+'NFe4'+'\relatorio\DANFeRetrato_RTC.fr3'; // era DANFE.fr3 issue 2297
-  ACBrNFeDANFCEFR1.FastFile :=  DBInicio.Versao.PATH+'NFe4'+'\relatorio\DANFeNFCe.fr3';
+  if dbInicio.GetParametroSistema('PMT_ATIVA_NOVA_DANFE') = 'S' then
+    ACBrNFeDANFEFR1.FastFile :=  DBInicio.Versao.PATH+'NFe4'+'\relatorio\DANFeRetrato_RTC.fr3' // era DANFE.fr3 issue 2297
+  else
+    ACBrNFeDANFCEFR1.FastFile :=  DBInicio.Versao.PATH+'NFe4'+'\relatorio\DANFE.fr3';
   ACBrNFeDANFCEFR1.logo := path+ '\temp'+'\'+'logo' + DBInicio.EMP_CODIGO + '.jpg';
   //ACBrNFeDANFCeFortes1.logo := path+ '\temp'+'\'+'logo.jpg';
   with ACBrNFe1.DANFE do
