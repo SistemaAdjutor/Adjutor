@@ -1755,6 +1755,10 @@ object DataCadastros1: TDataCadastros1
       FieldName = 'PMT_ID_CSRT_PRODUCAO'
       Size = 2
     end
+    object SqlParametrosPMT_ATIVA_NOVA_DANFE: TStringField
+      FieldName = 'PMT_ATIVA_NOVA_DANFE'
+      Size = 1
+    end
   end
   object DspParametros: TDataSetProvider
     DataSet = SqlParametros
@@ -3148,6 +3152,10 @@ object DataCadastros1: TDataCadastros1
     object CdsParametrosPMT_ID_CSRT_PRODUCAO: TStringField
       FieldName = 'PMT_ID_CSRT_PRODUCAO'
       Size = 2
+    end
+    object CdsParametrosPMT_ATIVA_NOVA_DANFE: TStringField
+      FieldName = 'PMT_ATIVA_NOVA_DANFE'
+      Size = 1
     end
   end
   object DsParametros: TDataSource

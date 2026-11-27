@@ -1751,6 +1751,8 @@ type
     CdsParametrosPMT_ID_CSRT_PRODUCAO: TStringField;
     SqlICMSICM_TIPO_CALCULO_ST: TIntegerField;
     CdsICMSICM_TIPO_CALCULO_ST: TIntegerField;
+    SqlParametrosPMT_ATIVA_NOVA_DANFE: TStringField;
+    CdsParametrosPMT_ATIVA_NOVA_DANFE: TStringField;
     procedure CdsICMSBeforeEdit(DataSet: TDataSet);
     procedure CdsCtAnaliseBeforeEdit(DataSet: TDataSet);
     procedure CdsProCaixaBeforeEdit(DataSet: TDataSet);

@@ -1890,6 +1890,7 @@ type
     Label689: TLabel;
     DBEdit73: TDBEdit;
     DBEdit74: TDBEdit;
+    DBCheckBox107: TDBCheckBox;
 
 
     procedure FormShow(Sender: tObject);
