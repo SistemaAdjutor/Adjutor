@@ -1,5 +1,5 @@
 ﻿Inicio da versão: 18/11/2026
-Atualizado em 18/11/2026
+Atualizado em 27/11/2026
 
 principal: Embraterm, Edge, RPS, Parseals, LForja, Embraterm, Bepine, B.Avilla, Collect, Arkson
 	2272 - Embraterm - localizar campo de layout da tabela de preço/ acordo comercial
@@ -11,4 +11,5 @@ principal: Embraterm, Edge, RPS, Parseals, LForja, Embraterm, Bepine, B.Avilla, 
 	2292 - Bepine - itens faturando sem quantidade Tributaria
 	2293 - B.avilla - ST 40 excluindo Cbenf regra fiscal
 	2294 - Collect - Erro de filtro tela pedidos
-	2295 - Arkson - Industrialização por Kit – Validação incorreta do saldo do Kardex	 - 
+	2295 - Arkson - Industrialização por Kit – Validação incorreta do saldo do Kardex
+	2297 - Novo Layout Danfe IBS/CBS
