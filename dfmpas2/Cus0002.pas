@@ -112,7 +112,8 @@ type
     procedure LayOutClasse;
     procedure LayOutRel;
     procedure BuscaFichas;
-    function AtualizarPrecoProduto(Referencia, ReferenciaPai: string; ftiUC: double): TArray<Double>;
+    // function AtualizarPrecoProduto(Referencia, ReferenciaPai: string; ftiUC: double): TArray<Double>;
+    function AtualizarPrecoProduto(Referencia, EmpresaCodigo: string): TArray<Double>;
   public
     { Public declarations }
   end;
@@ -253,115 +254,106 @@ end;
 
     }
 
-function TFormCustoGlobal.AtualizarPrecoProduto(Referencia, ReferenciaPai: string; ftiUC: double): TArray<Double>;
-var
-  sqlFichaTecnica, sqlProduto: TFDQuery;
-  MateriaPrima: TArray<Double>;
-  Custo, CustoIPI, UC, UCAtual: double;
-begin
-  // Cria a consulta
-  sqlFichaTecnica := TFDQuery.Create(nil);
-  sqlProduto := TFDQuery.Create(nil);
-  try
-    sqlFichaTecnica.Connection := dbInicio.FDACConn;
-    sqlProduto.Connection := dbInicio.FDACConn;
-    Custo := 0;
-    CustoIPI := 0;
-    UC := ftiUC;  // Mantém o consumo acumulado corretamente
-    SetLength(Result, 3);  // Garante que a função sempre retorna um array válido
 
-    // Consulta os subitens do produto
+
+
+function TFormCustoGlobal.AtualizarPrecoProduto(Referencia, EmpresaCodigo: string): TArray<Double>;
+var
+  sqlFichaTecnica, sqlItens, sqlProduto: TFDQuery;
+  MateriaPrima: TArray<Double>;
+  Custo, CustoIPI, BaseFormula, UC: Double;
+begin
+  SetLength(Result, 3);
+  Result[0] := 0;
+  Result[1] := 0;
+  Result[2] := 1;
+
+  sqlFichaTecnica := TFDQuery.Create(nil);
+  sqlItens := TFDQuery.Create(nil);
+  sqlProduto := TFDQuery.Create(nil);
+
+  try
+    sqlFichaTecnica.Connection := DBInicio.FDACConn;
+    sqlItens.Connection := DBInicio.FDACConn;
+    sqlProduto.Connection := DBInicio.FDACConn;
+
+    // Verifica se o produto possui ficha técnica na empresa.
     sqlFichaTecnica.SQL.Text :=
-      'SELECT F2.PRD_REFER, F2.PRD_REFER_ITENS, F2.FTI_UC, P1.PRD_PCUSTO, P1.PRD_CUSTOCOMIPI ' +
-      'FROM FTC_IT01 F2 ' +
-      'JOIN PRD0000 P1 ON (P1.PRD_REFER = F2.PRD_REFER_ITENS) ' +
-      'WHERE F2.PRD_REFER = :Referencia';
+      'SELECT FTC_BASEFORMULA FROM FTC0000 ' +
+      'WHERE PRD_REFER = :Referencia ' +
+      'AND EMP_CODIGO = :Empresa';
+
     sqlFichaTecnica.ParamByName('Referencia').AsString := Referencia;
-    if dbInicio.IsDesenvolvimento then
-      copyToClipboard(sqlFichaTecnica.SQL.Text);
+    sqlFichaTecnica.ParamByName('Empresa').AsString := EmpresaCodigo;
     sqlFichaTecnica.Open;
 
-    // Se não tem ficha técnica, busca o custo diretamente no PRD0000
-    if sqlFichaTecnica.RecordCount = 0 then
+    // Produto sem ficha técnica: utiliza os custos cadastrados.
+    if sqlFichaTecnica.IsEmpty then
     begin
       sqlProduto.SQL.Text :=
-        'SELECT P1.PRD_PCUSTO, P1.PRD_CUSTOCOMIPI, F2.FTI_UC ' +
-        'FROM FTC_IT01 F2 ' +
-        'JOIN PRD0000 P1 ON (P1.PRD_REFER = F2.PRD_REFER_ITENS) ' +
-        'WHERE F2.PRD_REFER = :ReferenciaPai AND F2.PRD_REFER_ITENS = :Referencia';
-      sqlProduto.ParamByName('ReferenciaPai').AsString := ReferenciaPai;
+        'SELECT PRD_PCUSTO, PRD_CUSTOCOMIPI ' +
+        'FROM PRD0000 WHERE PRD_REFER = :Referencia';
+
       sqlProduto.ParamByName('Referencia').AsString := Referencia;
-      if dbInicio.IsDesenvolvimento then
-        copyToClipboard(sqlProduto.SQL.Text);
       sqlProduto.Open;
-
-      if sqlProduto.IsEmpty then
-      begin
-        sqlProduto.SQL.Text :=
-          'SELECT P1.PRD_PCUSTO, P1.PRD_CUSTOCOMIPI, 1 AS FTI_UC ' +
-          'FROM PRD0000 P1  ' +
-          'WHERE P1.PRD_REFER = :Referencia ';
-        sqlProduto.ParamByName('Referencia').AsString := Referencia;
-        if dbInicio.IsDesenvolvimento then
-          copyToClipboard(sqlProduto.SQL.Text);
-        sqlProduto.Open;
-        if ftiUC = 0  then
-          ftiUC := 1;
-      end;
-
-
 
       if not sqlProduto.IsEmpty then
       begin
-        Result[0] := (sqlProduto.FieldByName('PRD_PCUSTO').AsFloat * sqlProduto.FieldByName('FTI_UC').AsFloat) * ftiUC;
-        Result[1] := (sqlProduto.FieldByName('PRD_CUSTOCOMIPI').AsFloat * sqlProduto.FieldByName('FTI_UC').AsFloat) * ftiUC;
-        Result[2] := sqlProduto.FieldByName('FTI_UC').AsFloat;
-      end
-      else
-      begin
-        // Caso não encontre a matéria-prima
-        Result[0] := 0;
-        Result[1] := 0;
-        Result[2] := 1;
-      end;
-    end
-    else
-    begin
-      while not sqlFichaTecnica.Eof do
-      begin
-        if ReferenciaPai = '' then
-          UCAtual := 1
-        else
-        begin
-          UCAtual := dbInicio.BuscaUmDadoSqlAsFloat(
-            'SELECT FTI_UC FROM FTC_IT01 WHERE PRD_REFER = ' + QuotedStr(ReferenciaPai) +
-            ' AND PRD_REFER_ITENS = ' + QuotedStr(Referencia));
-          if UCAtual = 0 then UCAtual := 1;  // Evita multiplicações por zero
-        end;
-
-        MateriaPrima := AtualizarPrecoProduto(
-          sqlFichaTecnica.FieldByName('PRD_REFER_ITENS').AsString,
-          sqlFichaTecnica.FieldByName('PRD_REFER').AsString,
-          UCAtual
-        );
-
-        Custo := Custo + MateriaPrima[0];
-        CustoIPI := CustoIPI + MateriaPrima[1];
-
-        sqlFichaTecnica.Next;
+        Result[0] := sqlProduto.FieldByName('PRD_PCUSTO').AsFloat;
+        Result[1] := sqlProduto.FieldByName('PRD_CUSTOCOMIPI').AsFloat;
       end;
 
-      Result[0] := Custo;
-      Result[1] := CustoIPI;
-      Result[2] := UC;
+      Exit;
     end;
+
+    BaseFormula := sqlFichaTecnica.FieldByName('FTC_BASEFORMULA').AsFloat;
+
+    if BaseFormula <= 0 then
+      raise Exception.Create(
+        'Base de fórmula inválida para o produto ' + Referencia);
+
+    Custo := 0;
+    CustoIPI := 0;
+
+    // Busca exclusivamente os componentes da ficha atual.
+    sqlItens.SQL.Text :=
+      'SELECT PRD_REFER_ITENS, FTI_UC ' +
+      'FROM FTC_IT01 ' +
+      'WHERE PRD_REFER = :Referencia ' +
+      'AND EMP_CODIGO = :Empresa ' +
+      'ORDER BY FTI_SEQUENCIA';
+
+    sqlItens.ParamByName('Referencia').AsString := Referencia;
+    sqlItens.ParamByName('Empresa').AsString := EmpresaCodigo;
+    sqlItens.Open;
+
+    while not sqlItens.Eof do
+    begin
+      UC := sqlItens.FieldByName('FTI_UC').AsFloat;
+
+      // Recalcula o componente, caso ele também seja composto.
+      MateriaPrima := AtualizarPrecoProduto(
+        sqlItens.FieldByName('PRD_REFER_ITENS').AsString,
+        EmpresaCodigo
+      );
+
+      // Aplica a quantidade deste componente uma única vez.
+      Custo := Custo + (MateriaPrima[0] * UC);
+      CustoIPI := CustoIPI + (MateriaPrima[1] * UC);
+
+      sqlItens.Next;
+    end;
+
+    // Normaliza os custos pela base de produção.
+    Result[0] := Custo / BaseFormula;
+    Result[1] := CustoIPI / BaseFormula;
+
   finally
     sqlFichaTecnica.Free;
+    sqlItens.Free;
     sqlProduto.Free;
   end;
 end;
-
-
 
 
 
@@ -381,6 +373,15 @@ begin
       SqlCdsFichaTec.Filter := 'LIN_CODIGO = ' + QuotedStr(EdtSeg.Text);
       SqlCdsFichaTec.Filtered := True;
     end;
+       {
+    if dbInicio.IsDesenvolvimento then
+    begin
+      // issue 2303
+      SqlCdsFichaTec.Filtered := False;
+      SqlCdsFichaTec.Filter := 'PRD_REFER = ' + QuotedStr('PV-0409');
+      SqlCdsFichaTec.Filtered := True;
+    end;
+        }
 
 
     Screen.Cursor := crHourGlass;
@@ -390,23 +391,25 @@ begin
 
     while not SqlCdsFichaTec.Eof do
     begin
-         MateriaPrima := AtualizarPrecoProduto(SqlCdsFichaTecPRD_REFER.AsString, '', 0);
+         // Issue 2303
+         // MateriaPrima := AtualizarPrecoProduto(SqlCdsFichaTecPRD_REFER.AsString, '', 0);
+         MateriaPrima := AtualizarPrecoProduto(SqlCdsFichaTecPRD_REFER.AsString, dbInicio.EMP_CODIGO);
 
          dBaseFormula := DBInicio.BuscaUmDadoSqlAsCurrency(SQLDEF('PRODUTOS',' SELECT FTC_BASEFORMULA FROM FTC0000 f ',
                                                             'WHERE PRD_REFER  = ' + QuotedStr(SqlCdsFichaTecPRD_REFER.AsString) ,'',''));
 
-         wPreco_Mprima := MateriaPrima[0] / dBaseFormula; // PRD_PCUSTO
-         wPrecoTotal := MateriaPrima[0] / dBaseFormula; // PRD_PCUSTO
-         wPreco_EntradaTotal := MateriaPrima[1] / dBaseFormula; // PRD_CUSTOCOMIPI
+         wPreco_Mprima := MateriaPrima[0];//  / dBaseFormula; // PRD_PCUSTO issue 2303
+         wPrecoTotal := MateriaPrima[0];//  / dBaseFormula; // PRD_PCUSTO
+         wPreco_EntradaTotal := MateriaPrima[1]; //   / dBaseFormula; // PRD_CUSTOCOMIPI
 
          wIndice := SqlCdsFichaTecPRD_MARGEMVENDA.AsFloat;
 
 
 
 
-         if dBaseFormula > 0 then
-           wPrecoFinal := (MateriaPrima[1] + ((MateriaPrima[1] / 100) * wIndice)) / dBaseFormula
-         else
+//         if dBaseFormula > 0 then
+//           wPrecoFinal := (MateriaPrima[1] + ((MateriaPrima[1] / 100) * wIndice)) / dBaseFormula
+//         else
            wPrecoFinal := (MateriaPrima[1] + ((MateriaPrima[1] / 100) * wIndice)) ;
 
 
