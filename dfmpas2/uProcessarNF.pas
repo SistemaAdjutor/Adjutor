@@ -68,6 +68,13 @@ type
 	  fiCSOSN, fiCSOSN_ST, fCID_IBGE, fEmailVersaoSSL  : integer;
     fTotalRetencaoPisCofins, fTotalRetencaoPis, fTotalRetencaoCofins: Currency; // issue 2271 Retenção do PIS/COFINS
 
+    FTotalProdutoLiquido: Currency; // issue 2306
+    FTotalItemRTC: Currency;
+    FTotalBaseIBSCBS: Currency;
+    FTotalIBSUF: Currency;
+    FTotalIBSMun: Currency;
+    FTotalIBS: Currency;
+    FTotalCBS: Currency;
 
    procedure SetLote (const aValues:string);
    procedure SetEmpCodigo(const Value: string);
@@ -154,6 +161,16 @@ var i, j, recordCount : integer;
  AliqCBS, AliqIS: Double;
  IbsCbsNaCFOP: boolean;
 
+  ValorProdutoLiquido: Currency;
+  ValorTributosEmbutidos: Currency;
+
+  ValorProdutoLiquidoCalculado: Currency; // issue 2306
+  ValorTotalItemRTC: Currency;
+  ValorOperacaoRateio: Currency;
+  ValorTributosProduto: Currency;
+  BaseIBSCBSItem: Currency;
+  FatorRateioProduto: Double;
+
 begin
 {
   qItemNota.First;
@@ -177,6 +194,13 @@ begin
  }
 
 
+  FTotalProdutoLiquido := 0; // issue 2306
+  FTotalItemRTC := 0;
+  FTotalBaseIBSCBS := 0;
+  FTotalIBSUF := 0;
+  FTotalIBSMun := 0;
+  FTotalIBS := 0;
+  FTotalCBS := 0;
 
 
   qItemNota.First;
@@ -253,6 +277,142 @@ begin
     Produto.Prod.vFrete    := qItemNota.FieldByName('NF_IFRETE').asCurrency;
     Produto.Prod.vSeg      := qItemNota.FieldByName('NF_ISEGURO').asCurrency;
     Produto.Prod.vDesc     := qItemNota.FieldByName('NF_IDESCTO1').asCurrency;
+
+    // issue 2306
+    if Produto.Prod.qCom <= 0 then
+      GeraException(
+        'Produto ' + Produto.Prod.cProd +
+        ' possui quantidade comercial invalida para calcular o valor liquido.'
+      );
+
+    ValorOperacaoRateio :=
+      SimpleRoundTo(
+        Produto.Prod.vProd +
+        Produto.Prod.vFrete +
+        Produto.Prod.vSeg +
+        Produto.Prod.vOutro,
+        -2
+      );
+
+    ValorTributosEmbutidos := 0;
+    ValorTributosProduto := 0;
+    FatorRateioProduto := 0;
+
+    if Copy(Produto.Prod.CFOP, 1, 1) <> '3' then
+    begin
+      ValorTributosEmbutidos :=
+        qItemNota.FieldByName('NF_ICMSVALOR').AsCurrency +
+        qItemNota.FieldByName('NF_VALOR_FCP').AsCurrency +
+        qItemNota.FieldByName('NF_VALOR_PARTILHA_DESTINO').AsCurrency +
+        qItemNota.FieldByName('NF_VALOR_PARTILHA_ORIGEM').AsCurrency +
+        qItemNota.FieldByName('NF_VLPIS').AsCurrency +
+        qItemNota.FieldByName('NF_VLCOFINS').AsCurrency;
+
+      if ValorOperacaoRateio > 0 then
+      begin
+        FatorRateioProduto :=
+          Produto.Prod.vProd /
+          ValorOperacaoRateio;
+
+        if FatorRateioProduto < 0 then
+          FatorRateioProduto := 0;
+
+        if FatorRateioProduto > 1 then
+          FatorRateioProduto := 1;
+
+        ValorTributosProduto :=
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_ICMSVALOR').AsCurrency *
+            FatorRateioProduto,
+            -2
+          ) +
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_VALOR_FCP').AsCurrency *
+            FatorRateioProduto,
+            -2
+          ) +
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_VALOR_PARTILHA_DESTINO').AsCurrency *
+            FatorRateioProduto,
+            -2
+          ) +
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_VALOR_PARTILHA_ORIGEM').AsCurrency *
+            FatorRateioProduto,
+            -2
+          ) +
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_VLPIS').AsCurrency *
+            FatorRateioProduto,
+            -2
+          ) +
+          SimpleRoundTo(
+            qItemNota.FieldByName('NF_VLCOFINS').AsCurrency *
+            FatorRateioProduto,
+            -2
+          );
+      end;
+    end;
+
+    ValorProdutoLiquido :=
+      SimpleRoundTo(
+        Produto.Prod.vProd -
+        ValorTributosProduto,
+        -2
+      );
+
+    BaseIBSCBSItem :=
+      SimpleRoundTo(
+        ValorOperacaoRateio -
+        Produto.Prod.vDesc -
+        ValorTributosEmbutidos,
+        -2
+      );
+
+    if ValorProdutoLiquido < 0 then
+      GeraException(
+        'Produto ' + Produto.Prod.cProd +
+        ' possui valor liquido negativo.'
+      );
+
+    if BaseIBSCBSItem < 0 then
+      GeraException(
+        'Produto ' + Produto.Prod.cProd +
+        ' possui base de IBS/CBS negativa.'
+      );
+
+    Produto.Prod.vProdLiq := ValorProdutoLiquido;
+
+    Produto.Prod.vUnComLiq :=
+      SimpleRoundTo(
+        Produto.Prod.vProdLiq /
+        Produto.Prod.qCom,
+        -10
+      );
+
+    ValorProdutoLiquidoCalculado :=
+      SimpleRoundTo(
+        Produto.Prod.vUnComLiq *
+        Produto.Prod.qCom,
+        -2
+      );
+
+    if Abs(
+      Produto.Prod.vProdLiq -
+      ValorProdutoLiquidoCalculado
+    ) > 0.01 then
+      GeraException(
+        'Produto ' + Produto.Prod.cProd +
+        ' possui divergencia entre vProdLiq e vUnComLiq x qCom.'
+      );
+
+    FTotalProdutoLiquido :=
+      FTotalProdutoLiquido +
+      Produto.Prod.vProdLiq;
+
+    //  fim issue 2306
+
+
     If (not MatchStr(qItemNota.FieldByName('CEST_COD').asString,['','0', ' '] )) and not (qItemNota.FieldByName('CEST_COD').IsNull) then
       Produto.Prod.CEST := qItemNota.FieldByName('CEST_COD').asString;
     Produto.Prod.IndTot  :=itSomaTotalNFe; {O Valor do item compoe o valor total da nota 0=Sim 1=Nao}
@@ -434,17 +594,8 @@ begin
         else
           Produto.Imposto.IBSCBS.cClassTrib := qItemNota.FieldByName('IBS_CLASS_TRIB').AsString;
 
-        // Cria o grupo principal e subgrupos se necessário
-{        if not Assigned(Produto.Imposto.IBSCBS.gIBSCBS) then
-          Produto.Imposto.IBSCBS.gIBSCBS := TgIBSCBS.Create;
 
-        //if not Assigned(Produto.Imposto.IBSCBS.gIBSCBS.gIBSMun) then
-        //  Produto.Imposto.IBSCBS.gIBSCBS.gIBSMun := TgIBSMun.Create;
-
-        //if not Assigned(Produto.Imposto.IBSCBS.gIBSCBS.gIBSUF) then
-        //  Produto.Imposto.IBSCBS.gIBSCBS.gIBSUF := TgIBSUF.Create;
- }
-        Produto.Imposto.IBSCBS.gIBSCBS.vBC := qItemNota.FieldByName('TOTAL').AsFloat;
+        Produto.Imposto.IBSCBS.gIBSCBS.vBC := BaseIBSCBSItem;
 
         // Busca alíquotas (prioridade: item > tabela OPE0000 > Parâmetro)
         AliqMun := qItemNota.FieldByName('IBS_ALIQUOTA').AsFloat;
@@ -490,13 +641,40 @@ begin
 //        if not Assigned(Produto.Imposto.IBSCBS.gIBSCBS.gCBS) then
 //          Produto.Imposto.IBSCBS.gIBSCBS.gCBS := TgCBS.Create;
 
-        Produto.Imposto.IBSCBS.gIBSCBS.vBC := qItemNota.FieldByName('TOTAL').AsFloat;
+        Produto.Imposto.IBSCBS.gIBSCBS.vBC := BaseIBSCBSItem;
         Produto.Imposto.IBSCBS.gIBSCBS.gCBS.pCBS := AliqCBS;
         if qItemNota.FieldByName('NF_VALOR_CBS_EDITADO').AsCurrency > 0 then
           Produto.Imposto.IBSCBS.gIBSCBS.gCBS.vCBS := qItemNota.FieldByName('NF_VALOR_CBS_EDITADO').AsCurrency
         else
           Produto.Imposto.IBSCBS.gIBSCBS.gCBS.vCBS := RoundTo(Produto.Imposto.IBSCBS.gIBSCBS.vBC * (AliqCBS / 100), -2);
       end;
+
+
+
+      // issue 2306
+      FTotalBaseIBSCBS :=
+        FTotalBaseIBSCBS +
+        Produto.Imposto.IBSCBS.gIBSCBS.vBC;
+
+      FTotalIBSUF :=
+        FTotalIBSUF +
+        Produto.Imposto.IBSCBS.gIBSCBS.gIBSUF.vIBSUF;
+
+      FTotalIBSMun :=
+        FTotalIBSMun +
+        Produto.Imposto.IBSCBS.gIBSCBS.gIBSMun.vIBSMun;
+
+      FTotalIBS :=
+        FTotalIBS +
+        Produto.Imposto.IBSCBS.gIBSCBS.vIBS;
+
+      FTotalCBS :=
+        FTotalCBS +
+        Produto.Imposto.IBSCBS.gIBSCBS.gCBS.vCBS;
+
+
+
+
 
       if (AliqUF = 0) and (AliqCBS = 0) then
       begin
@@ -528,6 +706,51 @@ begin
    end;
 
 // ===== FIM DA ROTINA DE IMPOSTOS IBS, CBS e IS (Reforma Tributária) =====
+
+
+  // issue 2306
+  ValorTotalItemRTC :=
+    Produto.Prod.vProd -
+    Produto.Prod.vDesc +
+    Produto.Prod.vFrete +
+    Produto.Prod.vSeg +
+    Produto.Prod.vOutro +
+    qItemNota.FieldByName('NF_VLSUBST').AsCurrency +
+    qItemNota.FieldByName('NF_VALOR_FCP_ST').AsCurrency +
+    qItemNota.FieldByName('NF_IPIVALOR').AsCurrency +
+    Produto.Imposto.II.vII;
+
+  if qNota.FieldByName(
+    'OPE_ICMS_DESONERADO_DIMINUI'
+  ).AsString = 'S' then
+    ValorTotalItemRTC :=
+      ValorTotalItemRTC -
+      qItemNota.FieldByName('NF_VALORICMSDESON').AsCurrency;
+
+  if YearOf(NotaF.NFe.Ide.dEmi) >= 2027 then
+    ValorTotalItemRTC :=
+      ValorTotalItemRTC +
+      Produto.Imposto.IBSCBS.gIBSCBS.vIBS +
+      Produto.Imposto.IBSCBS.gIBSCBS.gCBS.vCBS +
+      Produto.Imposto.ISel.vIS;
+
+  ValorTotalItemRTC :=
+    SimpleRoundTo(
+      ValorTotalItemRTC,
+      -2
+    );
+
+  if ValorTotalItemRTC < 0 then
+    GeraException(
+      'Produto ' + Produto.Prod.cProd +
+      ' possui valor total do item negativo.'
+    );
+
+  Produto.vItem := ValorTotalItemRTC;
+
+  FTotalItemRTC :=
+    FTotalItemRTC +
+    Produto.vItem;
 
 
 // Retencao de PIS aplicada somente na fatura  - Issue 2271
@@ -712,7 +935,12 @@ begin
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_CST, cbs_cfop.CBS_CST) AS CBS_CST,');
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_CLASS_TRIB, cbs_cfop.CBS_CLASS_TRIB) AS CBS_CLASS_TRIB, ');
 
-    qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, pr.IS_ALIQUOTA,	op.OPE_MOSTRA_IBS_CBS');
+    // qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, pr.IS_ALIQUOTA,	op.OPE_MOSTRA_IBS_CBS'); issue 2306
+    qItemNota.SQL.Add(
+      'COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, ' +
+      'pr.IS_ALIQUOTA, op.OPE_MOSTRA_IBS_CBS, ' +
+      'op.OPE_ICMS_DESONERADO_DIMINUI '
+    );
 
     qItemNota.SQL.Add('FROM NF_IT01 it');
     qItemNota.SQL.Add('JOIN NF0001 nf ON (nf.NF_NOTANUMBER = it.NF_IT_NOTANUMER)' );
@@ -3157,7 +3385,6 @@ end;
  90 – Outras}
 procedure TfrmProcessaNFe.TotalizacaoNFE;
 var
-  AliqUF, AliqMun, AliqCBS: Double;
   temST: boolean;
 begin
 
@@ -3266,40 +3493,59 @@ begin
 
   end;
 
+  // issue 2306
+  NotaF.NFe.Total.vProdLiqTot :=
+    SimpleRoundTo(
+      FTotalProdutoLiquido,
+      -2
+    );
+  NotaF.NFe.Total.vNFTot :=
+    SimpleRoundTo(
+      FTotalItemRTC,
+      -2
+    );
+
   if (dbInicio.GetParametroSistema('PMT_ATIVAR_IBS_CBS') = 'S')
-   and (dbInicio.BuscaUmDadoSqlAsString('SELECT OPE_MOSTRA_IBS_CBS FROM OPE0000 WHERE OPE_CODIGO = ' + QuotedStr(qNota.FieldByName('OPE_CODIGO').AsString)) = 'S')
+   and (
+     dbInicio.BuscaUmDadoSqlAsString(
+       'SELECT OPE_MOSTRA_IBS_CBS FROM OPE0000 WHERE OPE_CODIGO = ' +
+       QuotedStr(qNota.FieldByName('OPE_CODIGO').AsString)
+     ) = 'S'
+   )
   then
   begin
-    if FIBSCBS_BaseCalculoTotal then
-      AliqUF := BuscaUmDadoSQLAsFloat('SELECT PMT_IBS_ALIQUOTA_ESTADUAL FROM PRMT0001 WHERE EMP_CODIGO = ' + QuotedStr(dbInicio.EMP_CODIGO))
-    else
-      AliqUF := 0;
-    if (dbInicio.GetParametroSistema('PMT_SOMA_IBS_UF_BASE_CALCULO') = 'S') then
-      notaf.NFe.Total.IBSCBSTot.vBCIBSCBS := qNota.FieldByName('NF_TOT_PROD').AsFloat + SomaTotalCBSIBS(AliqUF) // qNota.FieldByName('NF_TOT_PROD').AsFloat * (AliqUF  / 100) ;
-    else
-        notaf.NFe.Total.IBSCBSTot.vBCIBSCBS := qNota.FieldByName('NF_TOT_PROD').AsFloat;
+    NotaF.NFe.Total.IBSCBSTot.vBCIBSCBS :=
+      SimpleRoundTo(
+        FTotalBaseIBSCBS,
+        -2
+      );
 
-    if not FIBSCBS_BaseCalculoTotal then
-    begin
-      notaf.NFe.Total.IBSCBSTot.vBCIBSCBS := 0;
-    end;
+    NotaF.NFe.Total.IBSCBSTot.gIBS.gIBSUFTot.vIBSUF :=
+      SimpleRoundTo(
+        FTotalIBSUF,
+        -2
+      );
 
-    notaf.NFe.Total.IBSCBSTot.gIBS.gIBSUFTot.vIBSUF := SomaTotalCBSIBS(AliqUF);
-    // notaf.NFe.Total.IBSCBSTot.gIBS.gIBSUFTot.vIBSUF := RoundTo(  qNota.FieldByName('NF_TOT_PROD').AsFloat * (AliqUF / 100),  -2);
+    NotaF.NFe.Total.IBSCBSTot.gIBS.gIBSMunTot.vIBSMun :=
+      SimpleRoundTo(
+        FTotalIBSMun,
+        -2
+      );
 
+    NotaF.NFe.Total.IBSCBSTot.gIBS.vIBS :=
+      SimpleRoundTo(
+        FTotalIBS,
+        -2
+      );
 
-    AliqMun := BuscaUmDadoSQLAsFloat('SELECT PMT_IBS_ALIQUOTA_MUNICIPAL FROM PRMT0001 WHERE EMP_CODIGO = ' + QuotedStr(dbInicio.EMP_CODIGO));
-    notaf.NFe.Total.IBSCBSTot.gIBS.gIBSMunTot.vIBSMun := SomaTotalCBSIBS(AliqMun); // qNota.FieldByName('NF_TOT_PROD').AsFloat * (AliqMun  / 100);
-//    notaf.NFe.Total.IBSCBSTot.gIBS.vIBS := qNota.FieldByName('NF_TOT_PROD').AsFloat  * (AliqUF / 100);
-    notaf.NFe.Total.IBSCBSTot.gIBS.vIBS := SomaTotalCBSIBS(AliqUF); // qNota.FieldByName('NF_TOT_PROD').AsFloat  * (AliqUF / 100);
-
-    if FIBSCBS_BaseCalculoTotal then
-      AliqCBS := BuscaUmDadoSQLAsFloat('SELECT PMT_CBS_ALIQUOTA FROM PRMT0001 WHERE EMP_CODIGO = ' + QuotedStr(dbInicio.EMP_CODIGO))
-    else AliqCBS := 0 ;
-    notaf.NFe.Total.IBSCBSTot.gCBS.vCBS := SomaTotalCBSIBS(AliqCBS); // qNota.FieldByName('NF_TOT_PROD').AsFloat * (AliqCBS / 100) ;
-    // notaf.NFe.Total.IBSCBSTot.gCBS.vCBS := qNota.FieldByName('NF_TOT_PROD').AsFloat * (AliqCBS / 100) ;
-
+    NotaF.NFe.Total.IBSCBSTot.gCBS.vCBS :=
+      SimpleRoundTo(
+        FTotalCBS,
+        -2
+      );
   end;
+  // fim issue 2306
+
 
 
   // if (oSistema.Empresa.Parametro.ValorAproximadoImpostos = vaiTodos) or (NotaFiscal.Destinatario.ConsumidorFinal) then  //incompleto
