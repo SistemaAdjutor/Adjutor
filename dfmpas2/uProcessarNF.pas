@@ -162,7 +162,6 @@ var i, j, recordCount : integer;
  IbsCbsNaCFOP: boolean;
 
   ValorProdutoLiquido: Currency;
-  ValorTributosEmbutidos: Currency;
 
   ValorProdutoLiquidoCalculado: Currency; // issue 2306
   ValorTotalItemRTC: Currency;
@@ -294,19 +293,11 @@ begin
         -2
       );
 
-    ValorTributosEmbutidos := 0;
     ValorTributosProduto := 0;
     FatorRateioProduto := 0;
 
     if Copy(Produto.Prod.CFOP, 1, 1) <> '3' then
     begin
-      ValorTributosEmbutidos :=
-        qItemNota.FieldByName('NF_ICMSVALOR').AsCurrency +
-        qItemNota.FieldByName('NF_VALOR_FCP').AsCurrency +
-        qItemNota.FieldByName('NF_VALOR_PARTILHA_DESTINO').AsCurrency +
-        qItemNota.FieldByName('NF_VALOR_PARTILHA_ORIGEM').AsCurrency +
-        qItemNota.FieldByName('NF_VLPIS').AsCurrency +
-        qItemNota.FieldByName('NF_VLCOFINS').AsCurrency;
 
       if ValorOperacaoRateio > 0 then
       begin
@@ -363,11 +354,14 @@ begin
 
     BaseIBSCBSItem :=
       SimpleRoundTo(
-        ValorOperacaoRateio -
-        Produto.Prod.vDesc -
-        ValorTributosEmbutidos,
+        ValorProdutoLiquido +
+        Produto.Prod.vFrete +
+        Produto.Prod.vSeg +
+        Produto.Prod.vOutro -
+        Produto.Prod.vDesc,
         -2
       );
+
 
     if ValorProdutoLiquido < 0 then
       GeraException(
