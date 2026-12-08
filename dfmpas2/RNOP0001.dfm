@@ -24,7 +24,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
     Align = alLeft
     Caption = 'Como funciona?'
     TabOrder = 0
-    ExplicitHeight = 572
     object Label9: TLabel
       Left = 2
       Top = 16
@@ -76,8 +75,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
     Height = 584
     Align = alLeft
     TabOrder = 1
-    ExplicitLeft = -4
-    ExplicitTop = 8
     object Label5: TLabel
       Left = 7
       Top = 9
@@ -103,7 +100,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
       object tsRegra: TTabSheet
         Caption = 'Regras Fiscais'
         OnShow = tsRegraShow
-        ExplicitLeft = 5
         object GroupBox2: TGroupBox
           Left = 3
           Top = 0
@@ -1015,17 +1011,17 @@ inherited FormRegraNatOp: TFormRegraNatOp
             TabOrder = 1
           end
           object DBRadioGroup1: TDBRadioGroup
-            Left = 135
+            Left = 127
             Top = 89
-            Width = 165
+            Width = 177
             Height = 36
-            Caption = 'Tipo de C'#225'lculo do MVA'
+            Caption = 'Formato de C'#225'lculo ICMS-ST'
             Columns = 2
             DataField = 'OPR_TIPO_CALCULO_MVA'
             DataSource = DSRegraCFOP
             Items.Strings = (
               'Por Dentro'
-              'Por Fora')
+              'Base Simples')
             TabOrder = 12
             Values.Strings = (
               'D'
@@ -1040,7 +1036,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
           Align = alBottom
           BevelOuter = bvNone
           TabOrder = 2
-          ExplicitTop = 477
           object Bit_Lista: TBitBtn
             Left = 19
             Top = 7
@@ -1284,7 +1279,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
         Caption = 'Avan'#231'ado'
         ImageIndex = 1
         OnShow = tsAvancadoShow
-        ExplicitHeight = 512
         object Label21: TLabel
           Left = 8
           Top = 15
@@ -1341,7 +1335,6 @@ inherited FormRegraNatOp: TFormRegraNatOp
           Align = alBottom
           BevelOuter = bvNone
           TabOrder = 2
-          ExplicitTop = 477
           object BitBtn2: TBitBtn
             Left = 497
             Top = 5

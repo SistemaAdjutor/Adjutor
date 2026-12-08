@@ -5012,12 +5012,19 @@ begin
 
 																				wBaseValorSubs := wCalBaseValorSubs;
 
-                                        if qIcmsICM_TIPO_CALCULO_ST.AsInteger = 1 then
-                                          wCalBaseValorSubs := wBaseValorSubs / (1 - (qIcmsICMS_SUBS.AsFloat / 100) ) //  por dentro
+                                        if (wUfAliqMVA > 0) and (oprTipoCalculoMVA = 'F') then
+                                          wCalBaseValorSubs := wBaseValorSubs
+                                        else if qIcmsICM_TIPO_CALCULO_ST.AsInteger = 1 then
+                                          wCalBaseValorSubs :=
+                                            wBaseValorSubs / (1 - (qIcmsICMS_SUBS.AsFloat / 100))
                                         else
                                         begin
-  																				wCalBaseValorSubs := Uteis.RoundTo ( wBaseValorSubs * qIcmsICMS_SUBS.AsFloat / 100, -3 );  // por fora
-                                          wCalBaseValorSubs := Uteis.RoundTo ( wCalBaseValorSubs + wBaseValorSubs , -3);
+                                          wCalBaseValorSubs := Uteis.RoundTo(
+                                            wBaseValorSubs * qIcmsICMS_SUBS.AsFloat / 100, -3
+                                          );
+                                          wCalBaseValorSubs := Uteis.RoundTo(
+                                            wCalBaseValorSubs + wBaseValorSubs, -3
+                                          );
                                         end;
 
 																				wBaseValorSubs := wCalBaseValorSubs;
