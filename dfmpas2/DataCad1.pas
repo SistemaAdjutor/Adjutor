@@ -1753,6 +1753,8 @@ type
     CdsICMSICM_TIPO_CALCULO_ST: TIntegerField;
     SqlParametrosPMT_ATIVA_NOVA_DANFE: TStringField;
     CdsParametrosPMT_ATIVA_NOVA_DANFE: TStringField;
+    SQLUsaParametroUSP_PERMITE_VENDA_MENOR_PADRAO: TStringField;
+    CDSUsaParametroUSP_PERMITE_VENDA_MENOR_PADRAO: TStringField;
     procedure CdsICMSBeforeEdit(DataSet: TDataSet);
     procedure CdsCtAnaliseBeforeEdit(DataSet: TDataSet);
     procedure CdsProCaixaBeforeEdit(DataSet: TDataSet);

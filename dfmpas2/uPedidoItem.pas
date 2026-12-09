@@ -5199,6 +5199,7 @@ var
   tcr   : TFrmAutoriza;
   tab1  : Currency;
   custo : Currency;
+  usuarioIsentoTabelaPadrao: Boolean;
 begin
   try
     //===========================
@@ -5263,12 +5264,29 @@ begin
       end;
     end;
 
+
+    usuarioIsentoTabelaPadrao :=
+      dbInicio.BuscaUmDadoSqlAsInteger(
+        'select count(*) ' +
+        'from usuario u ' +
+        'left join usuario_parametro up on up.usp_cod_usuario = u.usu_codigo ' +
+        'where u.usu_codigo = ' + QuotedStr(dbInicio.Usuario.CODIGO) +
+        ' and (u.usu_tipo_usuario = ''G'' ' +
+        ' or up.usp_permite_venda_menor_padrao = ''S'')') > 0;
+
+
+
+
+
+
     //===========================
     // 4 TESTE 2 — PREÇO ABAIXO DA TABELA 1
     //===========================
+
     if (dbInicio.Empresa.bHabilitarTabelaPreco) and
-       ( (dbInicio.GetParametroSistema('PMT_PRECO_LIQ_MENOR_TABELA_P') = 'S')) and
-       (CurPrecoLiquido.Value < tab1) then
+       (dbInicio.GetParametroSistema('PMT_PRECO_LIQ_MENOR_TABELA_P') = 'S') and
+       (not usuarioIsentoTabelaPadrao) and
+       (CurPrecoLiquido.Value < tab1) then // issue 2315
     begin
       if not fAutorizado then
       begin
