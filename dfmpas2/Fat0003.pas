@@ -671,8 +671,8 @@ type
     qIcmsICM_TIPO_CALCULO_ST: TIntegerField;
     CdsPedidosOPV_TIPO: TStringField;
     DBRadioGroup1: TDBRadioGroup;
-    CdsNotaFiscalNF_POSICAO_CHAVE_REFERENCIADA: TIntegerField;
     qNotaFiscalNF_POSICAO_CHAVE_REFERENCIADA: TIntegerField;
+    CdsNotaFiscalNF_POSICAO_CHAVE_REFERENCIADA: TIntegerField;
 
     procedure CurrcodBancoExit(Sender: tObject);
     procedure BitConfirmaNotaClick(Sender: tObject);

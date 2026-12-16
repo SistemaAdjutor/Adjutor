@@ -1,0 +1,13 @@
+﻿Inicio da versão: 16/12/2026
+Atualizado em 16/12/2026
+
+principal: L Forja, Edge, Arkson, SoutQuim, B.AVILA, LF EPIS, Parseals
+	2299 - L Forja - contas a receber manaul quebrando
+	2301 - Edge – NF-e de devolução não reconhece documento fiscal referenciado
+	2303 - Arkson - corrigir sincronização de custos e atualização de preços de produtos compostos
+	2306 - ibs/cbs implementar novos campos no XML das notas - NT 8/2026
+	2307 - SoutQuim - calculo do ICMS - ST (Base Simples)
+	2309 - B.AVILA(ARCONTI) ERRO de pedidos
+	2315 - LF Epis - Implementar exceção de parâmetro de preço mínimo por usuário
+	2316 - Parseals - Erro ao abrir Carta de Correção – Fatura 22888
+	

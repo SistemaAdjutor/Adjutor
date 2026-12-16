@@ -2,8 +2,8 @@
 ; [Inno Setup(BR)]
 #define DataCriacaoInstalador GetDateTimeString('dd/mm/yyyy', '/', ':') 
 #define NomeAplicacao "Adjutor"
-#define VersaoBuild "617"
-#define VersaoSistema "3.0.9.617"
+#define VersaoBuild "618"
+#define VersaoSistema "3.0.9.618"
 #define PatchSistema ""
 #define Patch StringChange(PatchSistema," ","")
 #define MyAppPublisher "NOVI SISTEMAS"
