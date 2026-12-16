@@ -221,6 +221,7 @@ type
     chkAtivarTrocaCentroCusto: TCheckBox;
     chkBotaoDesvincularPedido: TCheckBox;
     chkAtivo: TCheckBox;
+    chkPermiteVendaMenorTabelaPadrao: TCheckBox;
     procedure FormShow(Sender: tObject);
     procedure FormCloseQuery(Sender: tObject; var CanClose: Boolean);
     procedure BitInclusaoClick(Sender: tObject);
@@ -2945,6 +2946,9 @@ begin
      DataCadastros1.CdSUsaParametro.FieldByName('USP_DESABILITA_COPIAR_PEDIDO').AsString := iif(chkDesabilitaCopiarPedido.Checked,'S','N');
      DataCadastros1.CdSUsaParametro.FieldByName('USP_EXIBE_ABA_INFO_CLIENTE').AsString := iif(chkExibeAbaInfoClientePedido.Checked,'S','N');
      DataCadastros1.CdSUsaParametro.FieldByName('USP_PEDIDO_ABAIXO_PRAZO_MINIMO').AsString := iif(chkPedidoAbaixoPrazoMinimo.Checked,'S','N');
+     DataCadastros1.CdSUsaParametro.FieldByName('USP_PERMITE_VENDA_MENOR_PADRAO').AsString := iif(chkPermiteVendaMenorTabelaPadrao.Checked,'S','N'); // issue 2315
+
+
 
      if not VarIsNull(cbTipoPedido.EditValue) then
        DataCadastros1.CdSUsaParametro.FieldByName('USP_OPV_CODIGO').AsInteger :=  cbTipoPedido.EditValue;
@@ -3117,6 +3121,7 @@ begin
            chkDesabilitaCopiarPedido.Checked := DataCadastros1.CdSUsaParametro.FieldByName('USP_DESABILITA_COPIAR_PEDIDO').AsString  = 'S';
            chkExibeAbaInfoClientePedido.Checked := DataCadastros1.CdSUsaParametro.FieldByName('USP_EXIBE_ABA_INFO_CLIENTE').AsString  = 'S';
            chkPedidoAbaixoPrazoMinimo.Checked := DataCadastros1.CdSUsaParametro.FieldByName('USP_PEDIDO_ABAIXO_PRAZO_MINIMO').AsString  = 'S';
+           chkPermiteVendaMenorTabelaPadrao.Checked := DataCadastros1.CdSUsaParametro.FieldByName('USP_PERMITE_VENDA_MENOR_PADRAO').AsString  = 'S'; // issue 2315
            if DataCadastros1.CdSUsaParametro.FieldByName('USP_OPV_CODIGO').AsInteger >0 then
             cbTipoPedido.EditValue :=  DataCadastros1.CdSUsaParametro.FieldByName('USP_OPV_CODIGO').AsInteger;
            chkUSP_AUTORIZA_COTACAO_MATERIAL.Checked := DataCadastros1.CdSUsaParametro.FieldByName('USP_AUTORIZA_COTACAO_MATERIAL').AsString  = 'S';

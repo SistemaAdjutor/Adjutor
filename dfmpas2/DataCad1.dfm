@@ -6383,6 +6383,10 @@ object DataCadastros1: TDataCadastros1
       FieldName = 'USP_BOTAO_DESVINCULAR_PEDIDO'
       Size = 1
     end
+    object SQLUsaParametroUSP_PERMITE_VENDA_MENOR_PADRAO: TStringField
+      FieldName = 'USP_PERMITE_VENDA_MENOR_PADRAO'
+      Size = 1
+    end
   end
   object DSPUsaParametro: TDataSetProvider
     DataSet = SQLUsaParametro
@@ -6825,6 +6829,10 @@ object DataCadastros1: TDataCadastros1
     end
     object CDSUsaParametroUSP_BOTAO_DESVINCULAR_PEDIDO: TStringField
       FieldName = 'USP_BOTAO_DESVINCULAR_PEDIDO'
+      Size = 1
+    end
+    object CDSUsaParametroUSP_PERMITE_VENDA_MENOR_PADRAO: TStringField
+      FieldName = 'USP_PERMITE_VENDA_MENOR_PADRAO'
       Size = 1
     end
   end

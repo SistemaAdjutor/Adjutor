@@ -28,7 +28,7 @@ object FrmCadastroUsuario: TFrmCadastroUsuario
     Top = 0
     Width = 1052
     Height = 540
-    ActivePage = tabusu
+    ActivePage = TabUsuario
     Align = alTop
     TabOrder = 0
     object tabusu: TTabSheet
@@ -1626,8 +1626,8 @@ object FrmCadastroUsuario: TFrmCadastroUsuario
                 TabOrder = 27
               end
               object chkPedidoAbaixoPrazoMinimo: TCheckBox
-                Left = 521
-                Top = 247
+                Left = 585
+                Top = 255
                 Width = 248
                 Height = 17
                 Caption = 'Libera pedido abaixo do valor m'#237'nimo do prazo '
@@ -1648,6 +1648,14 @@ object FrmCadastroUsuario: TFrmCadastroUsuario
                 Height = 17
                 Caption = 'Permite incluir itens em pedidos com O.P. gerada'
                 TabOrder = 30
+              end
+              object chkPermiteVendaMenorTabelaPadrao: TCheckBox
+                Left = 585
+                Top = 278
+                Width = 248
+                Height = 17
+                Caption = 'Permite Venda Menor que a Tabela Padr'#227'o'
+                TabOrder = 31
               end
             end
             object tabProdutos: TcxTabSheet
@@ -2447,7 +2455,7 @@ object FrmCadastroUsuario: TFrmCadastroUsuario
     Left = 272
     Top = 32
     Bitmap = {
-      494C0101030005002C0010001000FFFFFFFFFF10FFFFFFFFFFFFFFFF424D3600
+      494C010103000500340010001000FFFFFFFFFF10FFFFFFFFFFFFFFFF424D3600
       0000000000003600000028000000400000001000000001002000000000000010
       0000000000000000000000000000000000000000000000000000000000008484
       8400848484000000000000000000000000000000000000000000000000000000
