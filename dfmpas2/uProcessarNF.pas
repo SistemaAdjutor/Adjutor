@@ -167,8 +167,11 @@ var i, j, recordCount : integer;
   ValorTotalItemRTC: Currency;
   ValorOperacaoRateio: Currency;
   ValorTributosProduto: Currency;
+  ValorPISFrete: Currency;
+  ValorCOFINSFrete: Currency;
   BaseIBSCBSItem: Currency;
   FatorRateioProduto: Double;
+  FatorRateioFrete: Double;
 
 begin
 {
@@ -294,7 +297,10 @@ begin
       );
 
     ValorTributosProduto := 0;
+    ValorPISFrete := 0;
+    ValorCOFINSFrete := 0;
     FatorRateioProduto := 0;
+    FatorRateioFrete := 0;
 
     if Copy(Produto.Prod.CFOP, 1, 1) <> '3' then
     begin
@@ -342,6 +348,41 @@ begin
             FatorRateioProduto,
             -2
           );
+
+
+        if
+          (
+            qItemNota.FieldByName(
+              'OPE_DESP_ACES_PIS_COFINS'
+            ).AsString = 'S'
+          ) and
+          (Produto.Prod.vFrete > 0)
+        then
+        begin
+          FatorRateioFrete :=
+            Produto.Prod.vFrete /
+            ValorOperacaoRateio;
+
+          if FatorRateioFrete < 0 then
+            FatorRateioFrete := 0;
+
+          if FatorRateioFrete > 1 then
+            FatorRateioFrete := 1;
+
+          ValorPISFrete :=
+            SimpleRoundTo(
+              qItemNota.FieldByName('NF_VLPIS').AsCurrency *
+              FatorRateioFrete,
+              -2
+            );
+
+          ValorCOFINSFrete :=
+            SimpleRoundTo(
+              qItemNota.FieldByName('NF_VLCOFINS').AsCurrency *
+              FatorRateioFrete,
+              -2
+            );
+        end;
       end;
     end;
 
@@ -358,7 +399,9 @@ begin
         Produto.Prod.vFrete +
         Produto.Prod.vSeg +
         Produto.Prod.vOutro -
-        Produto.Prod.vDesc,
+        Produto.Prod.vDesc -
+        ValorPISFrete -
+        ValorCOFINSFrete,
         -2
       );
 
@@ -918,6 +961,7 @@ begin
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_DESCRICAO, cbs_cfop.CBS_DESCRICAO) AS CBS_DESCRICAO,');
     qItemNota.SQL.Add('COALESCE(ibs_mun.IBS_ALIQUOTA, ibs_pr.IBS_ALIQUOTA, ibs_cfop.IBS_ALIQUOTA, pmt.PMT_IBS_ALIQUOTA_MUNICIPAL ) AS IBS_ALIQUOTA,');
     qItemNota.SQL.Add('COALESCE(ibs_mun.IBS_ALIQUOTA_UF, ibs_pr.IBS_ALIQUOTA_UF, ibs_cfop.IBS_ALIQUOTA_UF, pmt.PMT_IBS_ALIQUOTA_ESTADUAL) AS IBS_ALIQUOTA_UF,');
+
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA, pmt.PMT_CBS_ALIQUOTA) AS CBS_ALIQUOTA, pr.IS_ALIQUOTA,');
 
     qItemNota.SQL.Add('pr.PRD_RETENCAO_PIS, pr.PRD_RETENCAO_COFINS,'); // issue 2271
@@ -929,11 +973,20 @@ begin
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_CST, cbs_cfop.CBS_CST) AS CBS_CST,');
     qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_CLASS_TRIB, cbs_cfop.CBS_CLASS_TRIB) AS CBS_CLASS_TRIB, ');
 
-    // qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, pr.IS_ALIQUOTA,	op.OPE_MOSTRA_IBS_CBS'); issue 2306
+    // qItemNota.SQL.Add('COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, pr.IS_ALIQUOTA,	op.OPE_MOSTRA_IBS_CBS');
+
+    {issue 2306
     qItemNota.SQL.Add(
       'COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, ' +
       'pr.IS_ALIQUOTA, op.OPE_MOSTRA_IBS_CBS, ' +
       'op.OPE_ICMS_DESONERADO_DIMINUI '
+    );
+    }
+    qItemNota.SQL.Add(
+      'COALESCE(cbs_pr.CBS_ALIQUOTA, cbs_cfop.CBS_ALIQUOTA) AS CBS_ALIQUOTA, ' +
+      'pr.IS_ALIQUOTA, op.OPE_MOSTRA_IBS_CBS, ' +
+      'op.OPE_ICMS_DESONERADO_DIMINUI, ' +
+      'op.OPE_DESP_ACES_PIS_COFINS '
     );
 
     qItemNota.SQL.Add('FROM NF_IT01 it');
