@@ -21,7 +21,7 @@ uses
   Vcl.Grids, Vcl.DBGrids;
 
 type
-  TFormRegraNatOp = class(TFrmBaseDB)
+  TFormRegraNatOp = class(TfrmBaseDB)
     DSRegraCFOP: TDataSource;
     CdSRegraCFOP: TClientDataSet;
     CdSRegraCFOPOPR_REGISTRO: TIntegerField;

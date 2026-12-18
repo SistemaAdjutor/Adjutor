@@ -309,6 +309,7 @@ type
     IBS1: TMenuItem;
     CBS1: TMenuItem;
     N36: TMenuItem;
+    ApuraoIBSCBS1: TMenuItem;
     procedure Clientes1Click(Sender: tObject);
     procedure Representantes1Click(Sender: tObject);
     procedure Transportadoras1Click(Sender: tObject);
@@ -560,6 +561,7 @@ type
     procedure Securitizadora1Click(Sender: TObject);
     procedure IBS1Click(Sender: TObject);
     procedure CBS1Click(Sender: TObject);
+    procedure ApuraoIBSCBS1Click(Sender: TObject);
   private
     LastActiveForm: String;
     empCodigo: string;
@@ -628,7 +630,7 @@ var
 
 implementation
 
-uses Uteis, Rep0001, Trp0001, Ban0001, Eve0001, Pag0001,
+uses Uteis, Rep0001, Trp0001, Ban0001, Eve0001, Pag0001, uApuracaoIBSCBS,
   uPedidosExpedicao, uGiroDoEstoque, cNab0002,
   Prd0001, Prd0002, Prd0003, Prd0004, Prd0005,
   Reg0001, CCT0001, Pcl0001, Sab0001, Flu0001, Cli0001,
@@ -4485,6 +4487,13 @@ begin
         Screen.ActiveForm.Perform(WM_NextDlgCtl, 0, 0);
     end;
   end;
+end;
+
+procedure TFrmMenu.ApuraoIBSCBS1Click(Sender: TObject);
+begin
+  if not Assigned(frmApuracaoIBSCBS) then
+    frmApuracaoIBSCBS := TfrmApuracaoIBSCBS.create(self);
+    frmApuracaoIBSCBS.Show;
 end;
 
 procedure TFrmMenu.Artefato1Click(Sender: TObject);

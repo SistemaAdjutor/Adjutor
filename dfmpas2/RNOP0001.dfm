@@ -100,6 +100,10 @@ inherited FormRegraNatOp: TFormRegraNatOp
       object tsRegra: TTabSheet
         Caption = 'Regras Fiscais'
         OnShow = tsRegraShow
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object GroupBox2: TGroupBox
           Left = 3
           Top = 0
@@ -1279,6 +1283,10 @@ inherited FormRegraNatOp: TFormRegraNatOp
         Caption = 'Avan'#231'ado'
         ImageIndex = 1
         OnShow = tsAvancadoShow
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object Label21: TLabel
           Left = 8
           Top = 15

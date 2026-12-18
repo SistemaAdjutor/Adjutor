@@ -526,7 +526,9 @@ uses
   uCBS in 'dfmpas2\uCBS.pas' {frmCBS},
   uIBS in 'dfmpas2\uIBS.pas' {frmIBS},
   uApagaFaturamento in 'dfmpas2\uApagaFaturamento.pas' {frmApagaFaturamento},
-  uRecorrencia in 'dfmpas2\uRecorrencia.pas' {frmRecorrencia};
+  uRecorrencia in 'dfmpas2\uRecorrencia.pas' {frmRecorrencia},
+  uDebCredIbsCbs in 'dfmpas2\uDebCredIbsCbs.pas',
+  uApuracaoIBSCBS in 'dfmpas2\uApuracaoIBSCBS.pas' {frmApuracaoIBSCBS};
 
 {$R *.res}
 {$D+}

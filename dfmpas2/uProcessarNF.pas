@@ -147,7 +147,7 @@ implementation
 {$R *.dfm}
 
 uses
-  math, Fat0003, Fat0000;
+  math, Fat0003, Fat0000, uDebCredIbsCbs;
 
 { TfrmBaseDB1 }
 
@@ -2272,6 +2272,11 @@ begin
            dataAutorizacao  := ACBrNFe1.NotasFiscais.Items[i].NFe.procNFe.dhRecbto;
          GravarNota(sProtocolo,'A',chave, nf_reg,dataAutorizacao, lote );
          GravaXML(i,nf_reg);
+
+         // controle de Débitos e Créditos do IBS/CBS
+         TDebCredIbsCbs.Executar(nf_reg); // issue 2314
+
+
          if ACBrNFe1.Configuracoes.Geral.ModeloDF = moNFCe then
          begin
            ACBrNFe1.DANFE := ACBrNFeDANFCEFR1;
