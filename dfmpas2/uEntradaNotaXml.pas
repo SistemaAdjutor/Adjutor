@@ -267,7 +267,7 @@ var
 implementation
 
 uses
-  RWFunc, ACBrNFe.Classes,  pcnConversao, DataCad, uProdutoDao,
+  RWFunc, ACBrNFe.Classes,  pcnConversao, DataCad, uProdutoDao, uDebCredIbsCbs,
   uNaturezaOperacaoDao, uEntradaNotaXmlItem, Nfs0001, For0001,
   DataMov, ACBrNFeNotasFiscais, uteis, pcnConversaoNFE, PesqTipoProduto, Pag0001, uSelecionaCentroDeCusto;
 
@@ -1846,7 +1846,22 @@ begin
          FormNfEntrada.CommitTransaction;
          FormNfEntrada.Commit;
 
-         uteis.aviso('NF-e Importada com sucesso');
+         // issue 2314
+         // TDebCredIbsCbs.NotaDeEntrada(DataMovimento.CdsEnfENF_REGISTRO.AsInteger);
+         // uteis.aviso('NF-e Importada com sucesso');
+
+         // issue 2313
+         try
+           TDebCredIbsCbs.VerificarEntradaPendente(
+             DataMovimento.CdsEnfENF_REGISTRO.AsInteger);
+         except
+           on E: Exception do
+             raise Exception.Create(
+               'A entrada pode já ter sido gravada, mas a verificação falhou. ' +
+               'Não reimporte sem conferir a nota. ' + E.Message);
+         end;
+         uteis.aviso('NF-e importada. A análise fiscal e de saldo permanece pendente.');
+
          Close;
       end;
    finally

@@ -526,7 +526,7 @@ implementation
 
 {$R *.dfm}
 
-uses uFaturamentoNotaFiscal, NFEINUTILIZAR, ujustificativa, rwfunc;
+uses uFaturamentoNotaFiscal, NFEINUTILIZAR, ujustificativa, rwfunc, uDebCredIbsCbs;
 
 procedure TfrmNfe40.btnNaoGeradoClick(Sender: TObject);
 begin
@@ -2162,9 +2162,19 @@ begin
                                      clone.FieldByName('NF_VL_SUBTRIB').AsFloat,
                                      clone.FieldByName('NF_VL_IPI').AsFloat);
 
-                  GravarCancelamento(clone.FieldByName('NF_REGISTRO').AsInteger,
-                  ACBrNFe1.WebServices.EnvEvento.EventoRetorno.retEvento.Items[0].RetInfEvento.nProt  );
+                  // issue 2314
+                  try
+                    GravarCancelamento(clone.FieldByName('NF_REGISTRO').AsInteger,
+                      ACBrNFe1.WebServices.EnvEvento.EventoRetorno.retEvento.Items[0].RetInfEvento.nProt  );
+                    TDebCredIbsCbs.CancelarNotaDeSaida(clone.FieldByName('NF_REGISTRO').AsInteger, Justificativa);
+                    Commit;
+                  except
+                    Rollback;
+                    raise;
+                  end;
                   MessageDlg('Cancelado com sucesso', mtInformation, [mbOK], 0);
+
+                  
                   ACBrNFe1.DANFE := ACBrNFeDANFeRL1;
                   ACBrNFe1.ImprimirEvento;
                end

@@ -528,7 +528,10 @@ uses
   uApagaFaturamento in 'dfmpas2\uApagaFaturamento.pas' {frmApagaFaturamento},
   uRecorrencia in 'dfmpas2\uRecorrencia.pas' {frmRecorrencia},
   uDebCredIbsCbs in 'dfmpas2\uDebCredIbsCbs.pas',
-  uApuracaoIBSCBS in 'dfmpas2\uApuracaoIBSCBS.pas' {frmApuracaoIBSCBS};
+  uApuracaoIBSCBS in 'dfmpas2\uApuracaoIBSCBS.pas' {frmApuracaoIBSCBS},
+  uNfeAjusteIbsCbs in 'dfmpas2\uNfeAjusteIbsCbs.pas',
+  uNotaCreditoRecusa in 'dfmpas2\uNotaCreditoRecusa.pas' {frmNotaCreditoRecusa},
+  uPendenciaIbsCbs in 'dfmpas2\uPendenciaIbsCbs.pas' {frmBaseDBFDAC1};
 
 {$R *.res}
 {$D+}

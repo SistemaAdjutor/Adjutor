@@ -147,7 +147,7 @@ implementation
 {$R *.dfm}
 
 uses
-  math, Fat0003, Fat0000, uDebCredIbsCbs;
+  math, Fat0003, Fat0000, uDebCredIbsCbs,  uNfeAjusteIbsCbs;
 
 { TfrmBaseDB1 }
 
@@ -2090,6 +2090,10 @@ begin
    begin
      exit;
    end;
+
+  TNfeAjusteIbsCbs.AntesDeEnviar(nf_reg); // issue 2313 issue 2314
+
+
   sincrono :=  DBInicio.Nfe.sincrono;
   try
     ResultEnvio := ACBrNFe1.Enviar(lote,false,sincrono);
@@ -2274,7 +2278,7 @@ begin
          GravaXML(i,nf_reg);
 
          // controle de Débitos e Créditos do IBS/CBS
-         TDebCredIbsCbs.Executar(nf_reg); // issue 2314
+         TDebCredIbsCbs.NotaDeSaida(nf_reg); // issue 2314
 
 
          if ACBrNFe1.Configuracoes.Geral.ModeloDF = moNFCe then

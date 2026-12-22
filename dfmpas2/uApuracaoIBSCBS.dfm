@@ -6,11 +6,8 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
   Constraints.MinWidth = 1024
   KeyPreview = True
   Position = poMainFormCenter
-  OnClose = FormClose
-  OnCreate = FormCreate
   OnKeyDown = FormKeyDown
   OnResize = FormResize
-  OnShow = FormShow
   ExplicitWidth = 1280
   ExplicitHeight = 720
   PixelsPerInch = 96
@@ -31,7 +28,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
     object lblTitulo: TLabel
       Left = 16
       Top = 8
-      Width = 218
+      Width = 208
       Height = 23
       Caption = 'Apura'#231#227'o do IBS/CBS'
       Font.Charset = DEFAULT_CHARSET
@@ -44,7 +41,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
     object lblEmpresa: TLabel
       Left = 17
       Top = 32
-      Width = 46
+      Width = 45
       Height = 13
       Caption = 'Empresa:'
       Font.Charset = DEFAULT_CHARSET
@@ -54,6 +51,16 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       Font.Style = []
       ParentFont = False
     end
+    object btnApropriar: TButton
+      Left = 874
+      Top = 12
+      Width = 170
+      Height = 27
+      Anchors = [akTop, akRight]
+      Caption = 'Apropriar selecionados'
+      TabOrder = 0
+      OnClick = btnApropriarClick
+    end
     object btnAtualizar: TButton
       Left = 1052
       Top = 12
@@ -61,7 +68,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       Height = 27
       Anchors = [akTop, akRight]
       Caption = 'Atualizar (F5)'
-      TabOrder = 0
+      TabOrder = 1
       OnClick = btnConsultarClick
     end
     object btnSair: TButton
@@ -72,7 +79,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       Anchors = [akTop, akRight]
       Cancel = True
       Caption = 'Sair (Esc)'
-      TabOrder = 1
+      TabOrder = 2
       OnClick = btnSairClick
     end
   end
@@ -105,14 +112,14 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
     object lblTributo: TLabel
       Left = 238
       Top = 8
-      Width = 35
+      Width = 34
       Height = 13
       Caption = 'Tributo'
     end
     object lblNatureza: TLabel
       Left = 388
       Top = 8
-      Width = 45
+      Width = 44
       Height = 13
       Caption = 'Natureza'
     end
@@ -245,7 +252,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblDebitosTitulo: TLabel
           Left = 12
           Top = 15
-          Width = 39
+          Width = 43
           Height = 13
           Caption = 'D'#233'bitos'
           Font.Charset = DEFAULT_CHARSET
@@ -258,7 +265,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblDebitosValor: TLabel
           Left = 12
           Top = 47
-          Width = 73
+          Width = 62
           Height = 19
           Caption = 'R$ 0,00'
           Font.Charset = DEFAULT_CHARSET
@@ -282,7 +289,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblCreditosTitulo: TLabel
           Left = 12
           Top = 15
-          Width = 41
+          Width = 47
           Height = 13
           Caption = 'Cr'#233'ditos'
           Font.Charset = DEFAULT_CHARSET
@@ -295,7 +302,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblCreditosValor: TLabel
           Left = 12
           Top = 47
-          Width = 73
+          Width = 62
           Height = 19
           Caption = 'R$ 0,00'
           Font.Charset = DEFAULT_CHARSET
@@ -319,7 +326,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblSaldoTitulo: TLabel
           Left = 12
           Top = 15
-          Width = 62
+          Width = 71
           Height = 13
           Caption = 'Saldo l'#237'quido'
           Font.Charset = DEFAULT_CHARSET
@@ -332,7 +339,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblSaldoValor: TLabel
           Left = 12
           Top = 47
-          Width = 73
+          Width = 62
           Height = 19
           Caption = 'R$ 0,00'
           Font.Charset = DEFAULT_CHARSET
@@ -356,7 +363,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblRegistrosTitulo: TLabel
           Left = 12
           Top = 15
-          Width = 57
+          Width = 76
           Height = 13
           Caption = 'Lan'#231'amentos'
           Font.Charset = DEFAULT_CHARSET
@@ -369,7 +376,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         object lblRegistrosValor: TLabel
           Left = 12
           Top = 44
-          Width = 11
+          Width = 13
           Height = 25
           Caption = '0'
           Font.Charset = DEFAULT_CHARSET
@@ -393,7 +400,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       object lblMatrizTitulo: TLabel
         Left = 8
         Top = 8
-        Width = 616
+        Width = 126
         Height = 16
         Align = alTop
         Caption = 'Resumo por tributo'
@@ -413,7 +420,6 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         ColCount = 6
         DefaultColWidth = 95
         DefaultRowHeight = 20
-        FixedCols = 1
         RowCount = 4
         Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine]
         TabOrder = 0
@@ -442,6 +448,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       Font.Name = 'Tahoma'
       Font.Style = [fsBold]
       ParentFont = False
+      ExplicitWidth = 107
     end
     object grdLancamentos: TcxGrid
       Left = 8
@@ -469,6 +476,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
         OptionsData.DeletingConfirmation = False
         OptionsData.Editing = False
         OptionsData.Inserting = False
+        OptionsSelection.MultiSelect = True
         OptionsView.Footer = True
         OptionsView.GroupByBox = False
         object colRegistro: TcxGridDBColumn
@@ -580,6 +588,10 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       TabOrder = 1
       object tsDetalhes: TTabSheet
         Caption = 'Detalhes fiscais'
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object gbDocumento: TGroupBox
           Left = 0
           Top = 0
@@ -591,14 +603,14 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
           object lblDetCompetencia: TLabel
             Left = 12
             Top = 23
-            Width = 60
+            Width = 62
             Height = 13
             Caption = 'Compet'#234'ncia'
           end
           object lblDetFonte: TLabel
             Left = 126
             Top = 23
-            Width = 29
+            Width = 28
             Height = 13
             Caption = 'Fonte'
           end
@@ -619,14 +631,14 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
           object lblDetParticipante: TLabel
             Left = 12
             Top = 70
-            Width = 58
+            Width = 57
             Height = 13
             Caption = 'Participante'
           end
           object lblDetChave: TLabel
             Left = 12
             Top = 117
-            Width = 83
+            Width = 82
             Height = 13
             Caption = 'Chave de acesso'
           end
@@ -715,21 +727,21 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
           object lblDetClassificacao: TLabel
             Left = 83
             Top = 23
-            Width = 100
+            Width = 108
             Height = 13
             Caption = 'Classifica'#231#227'o tribut'#225'ria'
           end
           object lblDetBase: TLabel
             Left = 229
             Top = 23
-            Width = 22
+            Width = 23
             Height = 13
             Caption = 'Base'
           end
           object lblDetAliquota: TLabel
             Left = 348
             Top = 23
-            Width = 40
+            Width = 39
             Height = 13
             Caption = 'Al'#237'quota'
           end
@@ -743,7 +755,7 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
           object lblDetNatureza: TLabel
             Left = 12
             Top = 70
-            Width = 45
+            Width = 44
             Height = 13
             Caption = 'Natureza'
           end
@@ -854,6 +866,10 @@ inherited frmApuracaoIBSCBS: TfrmApuracaoIBSCBS
       object tsHistorico: TTabSheet
         Caption = 'Hist'#243'rico'
         ImageIndex = 1
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object grdHistorico: TcxGrid
           Left = 0
           Top = 0

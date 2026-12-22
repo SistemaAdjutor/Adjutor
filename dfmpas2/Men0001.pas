@@ -4501,6 +4501,7 @@ begin
  if not Assigned(frmPesqArtefato) then
   frmPesqArtefato := tfrmPesqArtefato.create(self);
   frmPesqArtefato.showmodal;
+  frmPesqArtefato.Free;
 
 end;
 

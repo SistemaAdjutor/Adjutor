@@ -276,6 +276,7 @@ type
     dsItens: TDataSource;
     frxDBItens: TfrxDBDataset;
     cdsNotasBOTAO: TStringField;
+    BitBtn2: TBitBtn;
     procedure FormShow(Sender: tObject);
     procedure BitSairClick(Sender: tObject);
     procedure BitPesquisaClick(Sender: tObject);
@@ -347,6 +348,7 @@ type
     procedure frxRomaneioSimplesGetValue(const VarName: string; var Value: Variant);
     procedure frxRomaneioSimplesBeginDoc(Sender: TObject);
     procedure GridPedidosTitleClick(Column: TColumn);
+    procedure BitBtn2Click(Sender: TObject);
   private
      FPesqStatus : string;
      pSqlShareDB: string ;
@@ -381,7 +383,7 @@ var
 implementation
 
 uses  Fat0003, Fat0000_Romaneio, fat0007, fat0008, uteis, iniciodb,
-      uEtqFaturamento, uFaturamentoNotaFiscal, GImpBoletos;
+      uEtqFaturamento, uFaturamentoNotaFiscal, GImpBoletos, uNotaCreditoRecusa;
 
 {$R *.dfm}
 
@@ -1804,6 +1806,17 @@ begin
 
     end;
 
+
+end;
+
+procedure TFormFaturamento.BitBtn2Click(Sender: TObject);
+begin
+  inherited;
+  // issue 2313 issue 2314
+  if not Assigned(frmNotaCreditoRecusa) then
+   frmNotaCreditoRecusa := TfrmNotaCreditoRecusa.create(self);
+  frmNotaCreditoRecusa.CarregarNota(CdsNotasNF_REGISTRO.AsInteger, cdsNotasEMP_CODIGO.AsString);
+  frmNotaCreditoRecusa.showmodal;
 
 end;
 

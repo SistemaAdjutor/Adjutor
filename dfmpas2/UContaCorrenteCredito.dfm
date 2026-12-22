@@ -2,8 +2,8 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
   Caption = 'Cadastro de Credito em Conta Corrente'
   ClientHeight = 253
   ClientWidth = 866
-  ExplicitWidth = 874
-  ExplicitHeight = 280
+  ExplicitWidth = 882
+  ExplicitHeight = 292
   PixelsPerInch = 96
   TextHeight = 13
   object lbl1: TLabel [0]
@@ -59,35 +59,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     Caption = 'Data:'
     FocusControl = edDocumento
   end
-  object CbVendedor: TsgDBLookupCombo [7]
-    Left = 74
-    Top = 91
-    Width = 415
-    Height = 21
-    TabOrder = 8
-    CharCase = ecUpperCase
-    LookupSelect = 'REP_CODIGO, REP_NOME'
-    LookupOrderBy = 'REP_NOME'
-    LookupTable = 'REP0000'
-    LookupDispl = 'REP_NOME'
-    GridAutoSize = False
-    LookupSource = Rep0000
-    DataField = 'COD_VENDEDOR'
-    DataSource = dsEditS
-    LookupKeyField = 'REP_CODIGO'
-    ShowButton = True
-    LookupTableShare = 'TABELAS'
-    AutoF8WinTitulo = 'Vendedores'
-    AutoF8ColumnsTitulo = 'C'#243'digo, Nome'
-    GridLeft = 0
-    GridWidth = 0
-    GridHeight = 100
-    GridShowWhenEnter = False
-    SelectWithDoubleClick = False
-    OnMenuNovoClick = CbVendedorMenuNovoClick
-    OnMenuEditaClick = CbVendedorMenuEditaClick
-  end
-  object cxDBRadioGroup1: TcxDBRadioGroup [8]
+  object cxDBRadioGroup1: TcxDBRadioGroup [7]
     Left = 115
     Top = 6
     Caption = 'Tipo da Conta'
@@ -112,7 +84,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     Height = 33
     Width = 238
   end
-  object cxDBDateEdit1: TcxDBDateEdit [9]
+  object cxDBDateEdit1: TcxDBDateEdit [8]
     Left = 14
     Top = 53
     DataBinding.DataField = 'DATA'
@@ -120,7 +92,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     TabOrder = 4
     Width = 97
   end
-  object cxDBRadioGroup3: TcxDBRadioGroup [10]
+  object cxDBRadioGroup3: TcxDBRadioGroup [9]
     Left = 481
     Top = 6
     Caption = 'Lan'#231'amento'
@@ -141,7 +113,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     Height = 33
     Width = 168
   end
-  object edCliente: TDBEdit [11]
+  object edCliente: TDBEdit [10]
     Left = 14
     Top = 135
     Width = 53
@@ -150,7 +122,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     DataSource = dsEditS
     TabOrder = 9
   end
-  object edDescricao: TDBEdit [12]
+  object edDescricao: TDBEdit [11]
     Left = 219
     Top = 53
     Width = 430
@@ -159,7 +131,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     DataSource = dsEditS
     TabOrder = 6
   end
-  object cxDBRadioGroup2: TcxDBRadioGroup [13]
+  object cxDBRadioGroup2: TcxDBRadioGroup [12]
     Left = 353
     Top = 6
     Caption = 'Conta'
@@ -179,7 +151,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     Height = 33
     Width = 128
   end
-  object GroupBox1: TGroupBox [14]
+  object GroupBox1: TGroupBox [13]
     Left = 520
     Top = 75
     Width = 129
@@ -239,7 +211,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
       Width = 93
     end
   end
-  object edID: TDBEdit [15]
+  object edID: TDBEdit [14]
     Left = 14
     Top = 16
     Width = 95
@@ -250,7 +222,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     ReadOnly = True
     TabOrder = 0
   end
-  object edVendedor: TDBEdit [16]
+  object edVendedor: TDBEdit [15]
     Left = 14
     Top = 91
     Width = 54
@@ -259,16 +231,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     DataSource = dsEditS
     TabOrder = 7
   end
-  object edDocumento: TDBEdit [17]
-    Left = 115
-    Top = 53
-    Width = 95
-    Height = 21
-    DataField = 'DOCUMENTO'
-    DataSource = dsEditS
-    TabOrder = 5
-  end
-  object CbForne: TsgDBLookupCombo [18]
+  object CbForne: TsgDBLookupCombo [16]
     Left = 74
     Top = 183
     Width = 415
@@ -291,12 +254,14 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     GridLeft = 0
     GridWidth = 0
     GridHeight = 100
+    GridTop = 0
     GridShowWhenEnter = False
     SelectWithDoubleClick = False
+    LimparCampoAoSair = True
     OnMenuNovoClick = CbForneMenuNovoClick
     OnMenuEditaClick = CbForneMenuEditaClick
   end
-  object edFornecedor: TDBEdit [19]
+  object edFornecedor: TDBEdit [17]
     Left = 15
     Top = 182
     Width = 53
@@ -305,22 +270,7 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     DataSource = dsEditS
     TabOrder = 10
   end
-  inherited pnUtil: TPanel
-    Top = 221
-    Width = 866
-    TabOrder = 13
-    ExplicitTop = 221
-    ExplicitWidth = 866
-    inherited btnOk: TSpeedButton
-      Left = 566
-      ExplicitLeft = 566
-    end
-    inherited btnCancelar: TSpeedButton
-      Left = 715
-      ExplicitLeft = 715
-    end
-  end
-  object cbCliente: TSgDbSearchCombo [21]
+  object cbCliente: TSgDbSearchCombo [18]
     Left = 73
     Top = 135
     Width = 416
@@ -344,8 +294,64 @@ inherited fmContaCorrenteCredito: TfmContaCorrenteCredito
     GridLeft = 0
     GridWidth = 0
     GridHeight = 100
+    GridTop = 0
     GridShowWhenEnter = False
     SelectWithDoubleClick = False
+    LimparCampoAoSair = True
+  end
+  object edDocumento: TDBEdit [19]
+    Left = 115
+    Top = 53
+    Width = 95
+    Height = 21
+    DataField = 'DOCUMENTO'
+    DataSource = dsEditS
+    TabOrder = 5
+  end
+  object CbVendedor: TsgDBLookupCombo [20]
+    Left = 74
+    Top = 91
+    Width = 415
+    Height = 21
+    TabOrder = 8
+    CharCase = ecUpperCase
+    LookupSelect = 'REP_CODIGO, REP_NOME'
+    LookupOrderBy = 'REP_NOME'
+    LookupTable = 'REP0000'
+    LookupDispl = 'REP_NOME'
+    GridAutoSize = False
+    LookupSource = Rep0000
+    DataField = 'COD_VENDEDOR'
+    DataSource = dsEditS
+    LookupKeyField = 'REP_CODIGO'
+    ShowButton = True
+    LookupTableShare = 'TABELAS'
+    AutoF8WinTitulo = 'Vendedores'
+    AutoF8ColumnsTitulo = 'C'#243'digo, Nome'
+    GridLeft = 0
+    GridWidth = 0
+    GridHeight = 100
+    GridTop = 0
+    GridShowWhenEnter = False
+    SelectWithDoubleClick = False
+    LimparCampoAoSair = True
+    OnMenuNovoClick = CbVendedorMenuNovoClick
+    OnMenuEditaClick = CbVendedorMenuEditaClick
+  end
+  inherited pnUtil: TPanel
+    Top = 221
+    Width = 866
+    TabOrder = 13
+    ExplicitTop = 221
+    ExplicitWidth = 866
+    inherited btnOk: TSpeedButton
+      Left = 566
+      ExplicitLeft = 566
+    end
+    inherited btnCancelar: TSpeedButton
+      Left = 715
+      ExplicitLeft = 715
+    end
   end
   inherited coCalcula: TACBrCalculadora
     Left = 263

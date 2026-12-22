@@ -17,13 +17,29 @@ uses
   cxLookAndFeelPainters, cxStyles, cxCustomData, cxFilter, cxData,
   cxDataStorage, cxEdit, cxNavigator, cxDBData, cxGridCustomTableView,
   cxGridTableView, cxGridDBTableView, cxGridLevel, cxGridCustomView,
-  cxGrid;
+  cxGrid, dxSkinsCore, dxSkinBlack, dxSkinBlue, dxSkinBlueprint, dxSkinCaramel,
+  dxSkinCoffee, dxSkinDarkRoom, dxSkinDarkSide, dxSkinDevExpressDarkStyle,
+  dxSkinDevExpressStyle, dxSkinFoggy, dxSkinGlassOceans, dxSkinHighContrast,
+  dxSkiniMaginary, dxSkinLilian, dxSkinLiquidSky, dxSkinLondonLiquidSky,
+  dxSkinMcSkin, dxSkinMetropolis, dxSkinMetropolisDark, dxSkinMoneyTwins,
+  dxSkinOffice2007Black, dxSkinOffice2007Blue, dxSkinOffice2007Green,
+  dxSkinOffice2007Pink, dxSkinOffice2007Silver, dxSkinOffice2010Black,
+  dxSkinOffice2010Blue, dxSkinOffice2010Silver, dxSkinOffice2013DarkGray,
+  dxSkinOffice2013LightGray, dxSkinOffice2013White, dxSkinOffice2016Colorful,
+  dxSkinOffice2016Dark, dxSkinPumpkin, dxSkinSeven, dxSkinSevenClassic,
+  dxSkinSharp, dxSkinSharpPlus, dxSkinSilver, dxSkinSpringTime, dxSkinStardust,
+  dxSkinSummer2008, dxSkinTheAsphaltWorld, dxSkinTheBezier,
+  dxSkinsDefaultPainters, dxSkinValentine, dxSkinVisualStudio2013Blue,
+  dxSkinVisualStudio2013Dark, dxSkinVisualStudio2013Light, dxSkinVS2010,
+  dxSkinWhiteprint, dxSkinXmas2008Blue,
+  cxDataControllerConditionalFormattingRulesManagerDialog, Vcl.Mask;
 
 type
   TfrmApuracaoIBSCBS = class(TfrmBaseDBFDAC)
     pnlCabecalho: TPanel;
     lblTitulo: TLabel;
     lblEmpresa: TLabel;
+    btnApropriar: TButton;
     btnAtualizar: TButton;
     btnSair: TButton;
     pnlFiltros: TPanel;
@@ -133,6 +149,7 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
     procedure FormResize(Sender: TObject);
+    procedure btnApropriarClick(Sender: TObject);
     procedure btnConsultarClick(Sender: TObject);
     procedure btnLimparClick(Sender: TObject);
     procedure btnSairClick(Sender: TObject);
@@ -160,7 +177,8 @@ implementation
 {$R *.dfm}
 
 uses
-  InicioDB;
+  InicioDB,
+  uDebCredIbsCbs;
 
 procedure TfrmApuracaoIBSCBS.AplicarParametros(const AQuery: TFDQuery);
 begin
@@ -293,6 +311,62 @@ begin
     cbSituacao.ItemIndex := 0;
   finally
     cbSituacao.Items.EndUpdate;
+  end;
+end;
+
+procedure TfrmApuracaoIBSCBS.btnApropriarClick(Sender: TObject);
+var
+  I: Integer;
+  Lancamentos: array of Integer;
+  Quantidade: Integer;
+begin
+  Quantidade := tvLancamentos.Controller.SelectedRecordCount;
+  if Quantidade = 0 then
+  begin
+    MessageDlg('Selecione ao menos um credito para apropriar.',
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+
+  SetLength(Lancamentos, Quantidade);
+  Quantidade := 0;
+  for I := 0 to tvLancamentos.Controller.SelectedRecordCount - 1 do
+    if tvLancamentos.Controller.SelectedRecords[I].IsData and
+       not VarIsNull(
+         tvLancamentos.Controller.SelectedRecords[I].Values[
+           colRegistro.Index]) then
+    begin
+      Lancamentos[Quantidade] :=
+        tvLancamentos.Controller.SelectedRecords[I].Values[
+          colRegistro.Index];
+      Inc(Quantidade);
+    end;
+  SetLength(Lancamentos, Quantidade);
+
+  if Quantidade = 0 then
+  begin
+    MessageDlg('A selecao nao possui lancamentos validos para apropriar.',
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+
+  if MessageDlg(
+       Format('Confirma a apropriacao de %d credito(s) selecionado(s)?',
+         [Quantidade]),
+       mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+
+  Screen.Cursor := crHourGlass;
+  btnApropriar.Enabled := False;
+  try
+    TDebCredIbsCbs.ApropriarCreditos(Lancamentos);
+    btnConsultarClick(nil);
+    MessageDlg(
+      Format('%d credito(s) apropriado(s) com sucesso.', [Quantidade]),
+      mtInformation, [mbOK], 0);
+  finally
+    btnApropriar.Enabled := True;
+    Screen.Cursor := crDefault;
   end;
 end;
 
@@ -476,6 +550,7 @@ begin
     '         WHEN ''I'' THEN ''Importacao'' ELSE ''Ajuste'' END ' +
     '         AS TIPO_FONTE_DESC, ' +
     '       COALESCE(NF.NF_NOTANUMBER, ' +
+    '                ENF.ENF_NOTANUMBER, ' +
     '                CAST(IDI.IDI_ENF_REGISTRO AS VARCHAR(20)), ' +
     '                IDI.IDI_CHAVE_ACESSO) AS DOCUMENTO, ' +
     '       COALESCE(IDI.CLI_CODIGO || '' - '' || CLI.CLI_RAZAO, ' +
@@ -525,19 +600,46 @@ begin
     'JOIN IBSCBS_LANCAMENTO IBL ON IBL.IDI_REGISTRO = IDI.IDI_REGISTRO ' +
     'LEFT JOIN NF0001 NF ON NF.NF_REGISTRO = IDI.IDI_NF_REGISTRO ' +
     '                   AND NF.EMP_CODIGO = IDI.EMP_CODIGO ' +
+    'LEFT JOIN ENF0001 ENF ON ENF.ENF_REGISTRO = IDI.IDI_ENF_REGISTRO ' +
+    '                     AND ENF.EMP_CODIGO = IDI.EMP_CODIGO ' +
     'LEFT JOIN CLI0000 CLI ON CLI.CLI_CODIGO = IDI.CLI_CODIGO ' +
     'LEFT JOIN FOR0000 FORN ON FORN.FOR_CODIGO = IDI.FOR_CODIGO ' +
     FILTROS +
     'ORDER BY IDI.IDI_DATA_DOCUMENTO, IDI.IDI_REGISTRO, IBL.IBL_REGISTRO';
 
   qHistorico.SQL.Text :=
-    'SELECT IBH.IBH_DATA_ALTERACAO, IBH.IBH_SITUACAO_ANTERIOR, ' +
-    '       IBH.IBH_SITUACAO_NOVA, ' +
+    'SELECT IBH.IBH_DATA_ALTERACAO, ' +
+    '       CASE ' +
+    '         WHEN IBH.IBH_SITUACAO_ANTERIOR IS NULL THEN ''Inicial'' ' +
+    '         WHEN IBL.IBL_NATUREZA = ''D'' THEN ' +
+    '           CASE IBH.IBH_SITUACAO_ANTERIOR ' +
+    '             WHEN ''P'' THEN ''P - Pendente'' ' +
+    '             WHEN ''E'' THEN ''E - Extinto'' ' +
+    '             ELSE ''A - Anulado'' END ' +
+    '         ELSE CASE IBH.IBH_SITUACAO_ANTERIOR ' +
+    '           WHEN ''A'' THEN ''A - A apropriar'' ' +
+    '           WHEN ''P'' THEN ''P - Apropriado'' ' +
+    '           WHEN ''U'' THEN ''U - Utilizado'' ' +
+    '           ELSE ''E - Estornado'' END ' +
+    '       END AS IBH_SITUACAO_ANTERIOR, ' +
+    '       CASE WHEN IBL.IBL_NATUREZA = ''D'' THEN ' +
+    '         CASE IBH.IBH_SITUACAO_NOVA ' +
+    '           WHEN ''P'' THEN ''P - Pendente'' ' +
+    '           WHEN ''E'' THEN ''E - Extinto'' ' +
+    '           ELSE ''A - Anulado'' END ' +
+    '       ELSE CASE IBH.IBH_SITUACAO_NOVA ' +
+    '         WHEN ''A'' THEN ''A - A apropriar'' ' +
+    '         WHEN ''P'' THEN ''P - Apropriado'' ' +
+    '         WHEN ''U'' THEN ''U - Utilizado'' ' +
+    '         ELSE ''E - Estornado'' END ' +
+    '       END AS IBH_SITUACAO_NOVA, ' +
     '       CASE IBH.IBH_ORIGEM WHEN ''D'' THEN ''Documento fiscal'' ' +
     '         WHEN ''U'' THEN ''Usuario'' WHEN ''C'' THEN ''Carga inicial'' ' +
     '         ELSE ''Importacao'' END AS ORIGEM_DESC, ' +
     '       IBH.IBH_JUSTIFICATIVA, IBH.USU_CODIGO ' +
     'FROM IBSCBS_LANCAMENTO_HISTORICO IBH ' +
+    'JOIN IBSCBS_LANCAMENTO IBL ' +
+    '  ON IBL.IBL_REGISTRO = IBH.IBL_REGISTRO ' +
     'WHERE IBH.IBL_REGISTRO = :IBL_REGISTRO ' +
     'ORDER BY IBH.IBH_DATA_ALTERACAO DESC, IBH.IBH_REGISTRO DESC';
 end;

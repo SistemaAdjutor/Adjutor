@@ -526,6 +526,7 @@ type
     AlterarCFOPdeRetorno1: TMenuItem;
     SqlCdsGridSemOCENF_CFOP_RETORNO: TStringField;
     SqlCdsGridSemOCOPE_CODIGO_RETORNO: TStringField;
+    btnPendenciasIbsCbs: TButton;
 
     procedure Bit_SairClick(Sender: tObject);
     procedure FormShow(Sender: tObject);
@@ -634,6 +635,7 @@ type
     procedure btnDevolucao2Click(Sender: TObject);
     procedure btnDevolucaoClick(Sender: TObject);
     procedure AlterarCFOPdeRetorno1Click(Sender: TObject);
+    procedure btnPendenciasIbsCbsClick(Sender: TObject);
   private
     { Private declarations }
     {campos}
@@ -748,10 +750,10 @@ implementation
 
 {$R *.DFM}
 
-uses Uteis, Nfs0002, DataMov, DataCad, Men0001, Prd0006, Prd0001, uSelecinaCFOP, uDevolucaoNotaEntrada,
+uses Uteis, Nfs0002, DataMov, DataCad, Men0001, Prd0006, Prd0001, uSelecinaCFOP, uDevolucaoNotaEntrada, uDebCredIbsCbs,
   {uProcedimentos,} Nfs0003, ACBrNFeNotasFiscais, uNotaFiscalDao,
   uFornecedorDao, uProdutoDao, uNaturezaOperacaoDao, uEntradaNotaXml,
-  uEntradaNotaPedidoCompra, uEntradaNotaXmlOpcao, uFinanceiroDao, Iniciodb, uControleNFIndustrializacao, Pag0001, UBarra;
+  uEntradaNotaPedidoCompra, uEntradaNotaXmlOpcao, uFinanceiroDao, Iniciodb, uControleNFIndustrializacao, Pag0001, UBarra, uPendenciaIbsCbs;
 
 {declaração das funções da DLL mensagens}
 
@@ -4651,6 +4653,8 @@ procedure TFormNfEntrada.Excluir1Click(Sender: tObject);
   bIndustrRetorno, Sobra  : boolean;
 
   ope_codigo, NaturezaEntrada, AMXSobra :string;
+
+  EnfRegistroCancelado, EnfItemRegistroCancelado: integer; // issue 2314
 begin
 
 
@@ -4796,10 +4800,14 @@ begin
               end;
            {Excluir o Item da Nota de Entrada}
            try
+             EnfItemRegistroCancelado := SqlCdsGridSemOCENF_REGISTRO.AsInteger;
              DataCadastros.sqlUpdate.Close;
              DataCadastros.SqlUpdate.sql.text :=SQLDEF('PAGAR','Delete from ENF_IT01 ','where ENF_REGISTRO = '''+SqlCdsGridSemOCENF_REGISTRO.AsString+'''','','');
              DataCadastros.sqlUpdate.Execsql;
              //
+
+             TDebCredIbsCbs.CancelarItemNotaDeEntrada(EnfItemRegistroCancelado); // issue 2314
+
              CalcTotais;
              {Verifica se tem outros itens da nota fiscal, se nao encontrar deleta o cabecalho da nota fiscal}
              DataCadastros.sqlUpdate.close;
@@ -4807,6 +4815,9 @@ begin
              DataCadastros.sqlUpdate.Open;
              if (DataCadastros.sqlUpdate.IsEmpty ) then
                 begin
+                    EnfRegistroCancelado := DataMovimento.CdsEnfENF_REGISTRO.AsInteger; // issue 2314
+
+
                     DataCadastros.sqlUpdate.Close;
                     DataCadastros.SqlUpdate.sql.text :=SQLDEF('PAGAR','Delete from ENF0001 ','where ENF_NOTANUMBER = '''+EdtNota.Text+''' and cast( FOR_CODIGO as integer) = '+EdtFor_Codigo.Text+'','','');
                     DataCadastros.sqlUpdate.Execsql;
@@ -4818,6 +4829,9 @@ begin
                     DataCadastros.sqlUpdate.Close;
                     DataCadastros.SqlUpdate.sql.text :=SQLDEF('PAGAR','Delete from PAG_PC01 ','where PAG_NUMDOC = '''+EdtNota.Text+''' AND FOR_CODIGO = '''+EdtFor_Codigo.Text+'''','','');
                     DataCadastros.sqlUpdate.Execsql;
+
+                    TDebCredIbsCbs.CancelarNotaDeEntrada(EnfRegistroCancelado); // issue 2314
+
 
                     SqlCdsgridComOC.Close;
                     SqlCdsGridSemOC.Close;
@@ -6781,6 +6795,18 @@ begin
       end
    else
       ChamaPedidoCompraVincula(True);
+end;
+
+procedure TFormNfEntrada.btnPendenciasIbsCbsClick(Sender: TObject);
+var
+  Tela: TfrmPendenciaIbsCbs;
+begin
+  Tela := TfrmPendenciaIbsCbs.Create(Self);
+  try
+    Tela.ShowModal;
+  finally
+    Tela.Free;
+  end;
 end;
 
 procedure TFormNfEntrada.ChamaPedidoCompraVincula(bUnica: Boolean);

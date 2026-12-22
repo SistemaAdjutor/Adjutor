@@ -26,10 +26,6 @@ inherited FormNfEntrada: TFormNfEntrada
     TabOrder = 2
     object tsDadosNota: TTabSheet
       Caption = 'Dados da Nota'
-      ExplicitLeft = 0
-      ExplicitTop = 0
-      ExplicitWidth = 0
-      ExplicitHeight = 0
       object Label24: TLabel
         Left = 6
         Top = 8
@@ -626,10 +622,6 @@ inherited FormNfEntrada: TFormNfEntrada
     object tsObservacao: TTabSheet
       Caption = 'Dados Adicionais ou OBS'
       ImageIndex = 1
-      ExplicitLeft = 0
-      ExplicitTop = 0
-      ExplicitWidth = 0
-      ExplicitHeight = 0
       object DBMemo1: TDBMemo
         Left = 0
         Top = 0
@@ -644,10 +636,6 @@ inherited FormNfEntrada: TFormNfEntrada
     object TabSheet1: TTabSheet
       Caption = 'Informa'#231#245'es ao Fisco'
       ImageIndex = 2
-      ExplicitLeft = 0
-      ExplicitTop = 0
-      ExplicitWidth = 0
-      ExplicitHeight = 0
       object DBMemo2: TDBMemo
         Left = 0
         Top = 0
@@ -1779,10 +1767,6 @@ inherited FormNfEntrada: TFormNfEntrada
       TabOrder = 12
       object tsIcms: TTabSheet
         Caption = 'ICMS'
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label34: TLabel
           Left = 144
           Top = 11
@@ -1914,10 +1898,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsICMSST: TTabSheet
         Caption = 'ICMS ST'
         ImageIndex = 1
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label40: TLabel
           Left = 18
           Top = 11
@@ -1978,10 +1958,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsIPI: TTabSheet
         Caption = 'IPI'
         ImageIndex = 2
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label29: TLabel
           Left = 40
           Top = 11
@@ -2073,10 +2049,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsPIS: TTabSheet
         Caption = 'PIS'
         ImageIndex = 3
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label44: TLabel
           Left = 40
           Top = 11
@@ -2218,10 +2190,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsCOFINS: TTabSheet
         Caption = 'COFINS'
         ImageIndex = 4
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label48: TLabel
           Left = 40
           Top = 11
@@ -2363,10 +2331,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsPedidoCompra: TTabSheet
         Caption = 'Pedido de Compra'
         ImageIndex = 5
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label12: TLabel
           Left = 26
           Top = 13
@@ -2476,10 +2440,6 @@ inherited FormNfEntrada: TFormNfEntrada
       object tsFrete: TTabSheet
         Caption = 'Frete'
         ImageIndex = 6
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object Label61: TLabel
           Left = 33
           Top = 12
@@ -2603,9 +2563,9 @@ inherited FormNfEntrada: TFormNfEntrada
     BevelOuter = bvNone
     TabOrder = 5
     object btnNovaEntrada: TJvArrowButton
-      Left = 241
+      Left = 216
       Top = 4
-      Width = 149
+      Width = 125
       Height = 25
       DropDown = pmImportar
       Caption = '+ Nova entrada'
@@ -2643,9 +2603,9 @@ inherited FormNfEntrada: TFormNfEntrada
         9FC5809FC5809FC5809FC5809FC5809FC5809FC5809FC581A0C6}
     end
     object Bit_Sair: TBitBtn
-      Left = 869
+      Left = 919
       Top = 4
-      Width = 100
+      Width = 60
       Height = 25
       Cursor = crHandPoint
       Caption = '&Sair'
@@ -2655,9 +2615,9 @@ inherited FormNfEntrada: TFormNfEntrada
       OnClick = Bit_SairClick
     end
     object Bit_Cancelar: TBitBtn
-      Left = 771
+      Left = 832
       Top = 4
-      Width = 100
+      Width = 81
       Height = 25
       Cursor = crHandPoint
       Hint = '|Cancela registro atual...'
@@ -2688,9 +2648,9 @@ inherited FormNfEntrada: TFormNfEntrada
       OnClick = Bit_CancelarClick
     end
     object Bit_Gravar: TBitBtn
-      Left = 670
+      Left = 756
       Top = 4
-      Width = 100
+      Width = 70
       Height = 25
       Cursor = crHandPoint
       Hint = '|Grava registro...'
@@ -2717,7 +2677,7 @@ inherited FormNfEntrada: TFormNfEntrada
       OnClick = Bit_GravarClick
     end
     object Bit_pagar: TBitBtn
-      Left = 530
+      Left = 484
       Top = 4
       Width = 138
       Height = 25
@@ -2747,7 +2707,7 @@ inherited FormNfEntrada: TFormNfEntrada
     object btnDevolucao: TBitBtn
       Left = 2
       Top = 4
-      Width = 151
+      Width = 132
       Height = 25
       Cursor = crHandPoint
       Hint = '|Cancela registro atual...'
@@ -2777,7 +2737,7 @@ inherited FormNfEntrada: TFormNfEntrada
       OnClick = btnDevolucaoClick
     end
     object BitLocalizarNota: TBitBtn
-      Left = 395
+      Left = 342
       Top = 4
       Width = 136
       Height = 25
@@ -2818,9 +2778,9 @@ inherited FormNfEntrada: TFormNfEntrada
       OnClick = BitLocalizarNotaClick
     end
     object btnDanfe: TBitBtn
-      Left = 154
+      Left = 139
       Top = 4
-      Width = 85
+      Width = 71
       Height = 25
       Cursor = crHandPoint
       Caption = 'Danfe'
@@ -2842,6 +2802,15 @@ inherited FormNfEntrada: TFormNfEntrada
       TabOrder = 6
       TabStop = False
       OnClick = btnDanfeClick
+    end
+    object btnPendenciasIbsCbs: TButton
+      Left = 628
+      Top = 4
+      Width = 122
+      Height = 25
+      Caption = 'Pend'#234'ncias IBS/CBS'
+      TabOrder = 7
+      OnClick = btnPendenciasIbsCbsClick
     end
   end
   object GrpTipoEntrada: TGroupBox [4]
